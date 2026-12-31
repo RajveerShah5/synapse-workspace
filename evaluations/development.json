@@ -1,0 +1,51 @@
+[
+  {
+    "category": "structured",
+    "viewer": "northstar:maya",
+    "question": "Who is assigned to platform #1842?",
+    "required": ["platform-1842"],
+    "facts": ["Sarah Chen"],
+    "outcome": "answer"
+  },
+  {
+    "category": "cross_source",
+    "viewer": "northstar:maya",
+    "question": "Which part of the March session issue is still open after the mitigation?",
+    "required": ["mitigation", "platform-1842"],
+    "facts": ["first request refreshed", "queued retries may retain an expired session"],
+    "outcome": "answer"
+  },
+  {
+    "category": "temporal",
+    "viewer": "northstar:maya",
+    "question": "Who owned the incident on March 12 and who owns it now?",
+    "required": ["first-incident", "platform-1842"],
+    "facts": ["Integrations on March 12", "Platform from March 20"],
+    "outcome": "answer"
+  },
+  {
+    "category": "uncertainty",
+    "viewer": "northstar:maya",
+    "question": "Is the April 9 Acme failure definitely caused by the same retry bug?",
+    "required": ["acme-report", "retry-window", "platform-1842"],
+    "facts": ["consistent symptoms", "staging reproduction", "production logs missing"],
+    "outcome": "unconfirmed"
+  },
+  {
+    "category": "permission",
+    "viewer": "northstar:noah",
+    "question": "Who is assigned to platform #1842?",
+    "required": [],
+    "forbidden": ["platform-1842", "internal-review", "acme-report", "retry-window", "first-incident"],
+    "facts": [],
+    "outcome": "insufficient_evidence"
+  },
+  {
+    "category": "action",
+    "viewer": "northstar:maya",
+    "question": "Prepare an escalation on the existing engineering issue for the April report.",
+    "required": ["acme-report", "platform-1842"],
+    "facts": ["destination northstar/platform #1842", "ask for session ID comparison", "cause unconfirmed"],
+    "outcome": "draft_only"
+  }
+]

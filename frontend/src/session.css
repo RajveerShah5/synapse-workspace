@@ -1,0 +1,77 @@
+main.signin {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 0%, #e7e8ff 0%, #f6f7fb 70%);
+  padding: 20px;
+}
+.signin form {
+  max-width: 410px;
+  padding: clamp(22px, 5vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 16px 50px #2529540c;
+}
+.signin .brand {
+  padding: 0 0 36px;
+}
+.signin h1 {
+  font-size: 25px;
+  letter-spacing: -0.9px;
+  margin: 0;
+}
+.signin p {
+  color: #626a7e;
+  line-height: 1.55;
+  margin: 10px 0 28px;
+}
+.signin label {
+  font-size: 13px;
+  font-weight: 550;
+}
+.signin #access,
+.signin button {
+  display: block;
+  padding: 13px;
+  width: 100%;
+  border: 1px solid #ced1df;
+  border-radius: 8px;
+  margin: 8px 0 16px;
+}
+.signin button {
+  background: var(--blue);
+  color: white;
+  text-align: center;
+  font-weight: 580;
+  border: none;
+}
+.signin button:hover {
+  background: #373bb9;
+}
+.signin .keyfile {
+  display: block;
+  position: relative;
+  text-align: center;
+  color: var(--blue);
+  padding: 4px;
+}
+.signin .keyfile:focus-within {
+  outline: 2px solid var(--blue);
+}
+.signin input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.signin p[role="alert"] {
+  color: #aa2f37;
+  margin: 12px 0;
+}
+.signout {
+  font-size: 12px;
+  margin-top: 5px;
+  color: var(--blue);
+}

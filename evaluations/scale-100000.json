@@ -1,0 +1,25 @@
+{
+  "records": 100000,
+  "requests": 480,
+  "concurrency": 8,
+  "requests_per_second": 141.12,
+  "denied_checks": 240,
+  "scope": "FastAPI TestClient + PostgreSQL, no network, embeddings or generative model",
+  "latency_ms": {
+    "detail": {
+      "p50": 32.88,
+      "p95": 75.17,
+      "p99": 98.31
+    },
+    "catalog": {
+      "p50": 50.34,
+      "p95": 111.09,
+      "p99": 122.57
+    },
+    "issue": {
+      "p50": 43.74,
+      "p95": 111.5,
+      "p99": 133.67
+    }
+  }
+}

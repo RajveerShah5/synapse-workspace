@@ -1,0 +1,61 @@
+[
+  {
+    "id": "northstar",
+    "name": "Northstar",
+    "members": [
+      [
+        "maya",
+        "Maya Patel",
+        "Support engineer"
+      ],
+      [
+        "sarah",
+        "Sarah Chen",
+        "Platform lead"
+      ],
+      [
+        "noah",
+        "Noah Park",
+        "Support trainee"
+      ]
+    ]
+  },
+  {
+    "id": "meridian",
+    "name": "Meridian",
+    "members": [
+      [
+        "maya",
+        "Maya Rhodes",
+        "Account lead"
+      ]
+    ]
+  },
+  {
+    "id": "github-lab",
+    "name": "GitHub Lab",
+    "members": [
+      [
+        "reviewer",
+        "Lab Reviewer",
+        "Repository reviewer"
+      ]
+    ]
+  },
+  {
+    "id": "solstice",
+    "name": "Solstice",
+    "members": [
+      [
+        "riley",
+        "Riley Nguyen",
+        "Release lead"
+      ],
+      [
+        "sam",
+        "Sam Wells",
+        "New engineer"
+      ]
+    ]
+  }
+]

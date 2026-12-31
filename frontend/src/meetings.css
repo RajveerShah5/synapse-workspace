@@ -1,0 +1,119 @@
+.meetings select {
+  font: inherit;
+  font-weight: 550;
+  padding: 10px 30px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #3b3e9b;
+  background: #f6f6ff;
+  max-width: 100%;
+}
+.meeting-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 31%);
+  gap: 4%;
+  align-items: start;
+  max-width: 1260px;
+  margin-top: 26px;
+  overflow-wrap: anywhere;
+}
+.meeting-layout h3 {
+  margin: 0;
+}
+.meeting-title {
+  justify-content: space-between;
+  padding: 5px 0 15px;
+  border-bottom: 1px solid var(--line);
+}
+.meeting-title span {
+  color: var(--muted);
+  font-size: 12px;
+  gap: 5px;
+}
+.agenda-topic {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.agenda-topic .row {
+  align-items: flex-start;
+}
+.agenda-topic b {
+  background: #eeefff;
+  color: var(--blue);
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin: 0;
+}
+.agenda-topic strong {
+  font-size: 16px;
+  letter-spacing: -0.25px;
+}
+.agenda-topic blockquote {
+  margin: 12px 0 12px 32px;
+  white-space: pre-line;
+  line-height: 1.6;
+  color: #434d60;
+}
+.agenda-topic button,
+.agenda-topic small,
+.agenda-topic p {
+  margin-left: 32px;
+}
+.agenda-topic button {
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 550;
+}
+.agenda-topic p {
+  font-size: 13px;
+  font-weight: 580;
+}
+.meeting-controls {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+  position: sticky;
+  top: 0;
+}
+.meeting-controls p {
+  font-size: 13px;
+  margin: 6px 0 10px;
+}
+.meeting-controls label {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 9px 0;
+  cursor: pointer;
+  font-size: 13px;
+}
+.meeting-controls input {
+  accent-color: var(--blue);
+}
+.meeting-controls .primary {
+  width: 100%;
+  margin-top: 20px;
+}
+.meeting-controls [role="status"] {
+  color: #207255;
+  background: #effaf5;
+  border-radius: 8px;
+  padding: 11px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+@media (max-width: 780px) {
+  .meeting-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .meeting-controls {
+    order: -1;
+    width: 100%;
+    position: static;
+  }
+  .agenda {
+    width: 100%;
+  }
+}

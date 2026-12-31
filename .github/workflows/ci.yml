@@ -1,0 +1,55 @@
+name: Synapse
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare the Python environment and PostgreSQL binaries
+        run: |
+          uv sync --directory backend --locked --python 3.13
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16-pgvector
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - run: python3 scripts/local.py test
+      - run: python3 scripts/local.py benchmark --check
+      - run: python3 scripts/local.py scale --records 2000 --requests 48 --concurrency 4
+      - run: npm ci --prefix frontend --ignore-scripts && npm run build --prefix frontend
+      - name: Check synthetic viewers in Chromium
+        run: |
+          uv run --with playwright==1.58.0 playwright install --with-deps chromium
+          python3 scripts/local.py init
+          python3 scripts/start.py &
+          launcher=$!
+          trap 'kill -TERM "$launcher" 2>/dev/null || true' EXIT
+          curl --retry 15 --retry-all-errors --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8010/ >/dev/null
+          python3 scripts/local.py sync --provider slack --org northstar --page-size 1 --one-page
+          python3 scripts/check_session.py --partial
+          python3 scripts/local.py sync
+          uv run --with playwright==1.58.0 python scripts/check_ui.py
+          uv run --with playwright==1.58.0 python scripts/check_explorer.py
+          uv run --with playwright==1.58.0 python scripts/check_meetings.py
+          uv run --with playwright==1.58.0 python scripts/check_integrations.py
+          uv run --with playwright==1.58.0 python scripts/check_overview.py
+          uv run --with playwright==1.58.0 python scripts/check_workflow.py
+      - if: always()
+        run: python3 scripts/local.py stop
+  compose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable containers and verify the API
+        run: |
+          python3 scripts/compose_env.py
+          docker compose up -d --build
+          curl --retry 15 --retry-all-errors --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8010/ >/dev/null
+          python3 scripts/check_session.py --compose
+          curl -fsS http://127.0.0.1:8010/ | grep 'Evidence library'

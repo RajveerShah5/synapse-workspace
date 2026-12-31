@@ -1,0 +1,98 @@
+.integrations {
+  max-width: 1090px;
+  width: 100%;
+}
+.integrations > .row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.integrations .row > h1,
+.integrations h2 {
+  margin: 0;
+}
+.integrations button {
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 540;
+}
+.integrations button.primary {
+  color: white;
+}
+.integrations > p {
+  max-width: 675px;
+  margin-bottom: 26px;
+}
+.integrations section {
+  border: 1px solid var(--line);
+  padding: clamp(15px, 2.5vw, 25px);
+  border-radius: 14px;
+  margin-bottom: 19px;
+}
+.integrations h2 {
+  font-size: 19px;
+  letter-spacing: -0.55px;
+}
+.source-title > svg {
+  width: 23px;
+  height: 23px;
+}
+.source-title .health {
+  margin: 0 0 0 auto;
+  font-weight: 500;
+  font-size: 13px;
+}
+.source-title .ready {
+  color: #207255;
+}
+.integrations section > p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.integrations dl {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1.65fr;
+  gap: 12px;
+  margin: 22px 0;
+}
+.integrations dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.integrations dd {
+  margin: 4px 0 0;
+  font-weight: 520;
+}
+.integrations .caution {
+  margin-bottom: 16px;
+}
+.source-actions,
+.scope-confirm {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  flex-wrap: wrap;
+}
+.source-actions button:last-child {
+  margin-left: auto;
+  color: #575f72;
+}
+.scope-confirm p {
+  margin: 0 0 12px;
+}
+.scope-confirm .row {
+  justify-content: flex-end;
+  gap: 20px;
+}
+@media (max-width: 710px) {
+  .integrations dl {
+    grid-template-columns: 1fr;
+  }
+  .source-actions button:last-child {
+    margin-left: 0;
+  }
+  .source-actions {
+    gap: 18px;
+  }
+  .integrations > .row {
+    gap: 14px;
+  }
+}

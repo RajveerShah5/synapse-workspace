@@ -1,0 +1,4029 @@
+{
+  "split": "held-out",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "ledger_sha256": "32d4f3061fb4e74d6435d9ab5b616ef719ff10a767edfaac5f2afb7b943448fa",
+  "questions": 30,
+  "summary": {
+    "keyword": {
+      "recall5": 0.3833,
+      "precision5": 0.1267,
+      "recall10": 0.6889,
+      "complete5": 0.2,
+      "mrr10": 0.5897,
+      "latency_ms": 9.609
+    },
+    "vector": {
+      "recall5": 0.5389,
+      "precision5": 0.1933,
+      "recall10": 0.6,
+      "complete5": 0.3333,
+      "mrr10": 0.7222,
+      "latency_ms": 13.2587
+    },
+    "hybrid": {
+      "recall5": 0.7111,
+      "precision5": 0.22,
+      "recall10": 0.7889,
+      "complete5": 0.5,
+      "mrr10": 0.5567,
+      "latency_ms": 13.4367
+    },
+    "structured": {
+      "recall5": 0.7278,
+      "precision5": 0.2267,
+      "recall10": 0.7889,
+      "complete5": 0.5,
+      "mrr10": 0.7,
+      "latency_ms": 13.7647
+    },
+    "graph": {
+      "recall5": 1.0,
+      "precision5": 0.36,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0,
+      "latency_ms": 13.67
+    }
+  },
+  "results": [
+    {
+      "category": "identifier",
+      "mode": "keyword",
+      "question": "Who is assigned to #4124?",
+      "expected": [
+        "issue-4124"
+      ],
+      "ids": [
+        "issue-4124",
+        "release-4124",
+        "report-4124"
+      ],
+      "latency_ms": 11.91,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "vector",
+      "question": "Who is assigned to #4124?",
+      "expected": [
+        "issue-4124"
+      ],
+      "ids": [
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "release-4124",
+        "issue-4122",
+        "release-4104",
+        "release-4129"
+      ],
+      "latency_ms": 14.34,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.0,
+      "complete5": 0,
+      "mrr10": 0
+    },
+    {
+      "category": "identifier",
+      "mode": "hybrid",
+      "question": "Who is assigned to #4124?",
+      "expected": [
+        "issue-4124"
+      ],
+      "ids": [
+        "release-4124",
+        "issue-4124",
+        "report-4124",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "issue-4122"
+      ],
+      "latency_ms": 12.91,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "identifier",
+      "mode": "structured",
+      "question": "Who is assigned to #4124?",
+      "expected": [
+        "issue-4124"
+      ],
+      "ids": [
+        "issue-4124",
+        "release-4124",
+        "report-4124",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "issue-4122"
+      ],
+      "latency_ms": 14.52,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "graph",
+      "question": "Who is assigned to #4124?",
+      "expected": [
+        "issue-4124"
+      ],
+      "ids": [
+        "issue-4124",
+        "release-4124",
+        "report-4124",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "issue-4122"
+      ],
+      "latency_ms": 13.04,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "keyword",
+      "question": "What symptoms were reported by Cedar during the invoice export?",
+      "expected": [
+        "report-4124"
+      ],
+      "ids": [
+        "noise-4124",
+        "issue-4100",
+        "issue-4106",
+        "issue-4112",
+        "issue-4118",
+        "issue-4124",
+        "report-4124",
+        "noise-4100",
+        "noise-4106",
+        "noise-4112"
+      ],
+      "latency_ms": 9.5,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.14285714285714285
+    },
+    {
+      "category": "single",
+      "mode": "vector",
+      "question": "What symptoms were reported by Cedar during the invoice export?",
+      "expected": [
+        "report-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "noise-4124",
+        "issue-4124",
+        "release-4112",
+        "release-4124",
+        "issue-4118",
+        "issue-4106",
+        "report-4100",
+        "release-4100",
+        "release-4118"
+      ],
+      "latency_ms": 13.51,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "hybrid",
+      "question": "What symptoms were reported by Cedar during the invoice export?",
+      "expected": [
+        "report-4124"
+      ],
+      "ids": [
+        "noise-4124",
+        "report-4124",
+        "issue-4124",
+        "issue-4106",
+        "issue-4118",
+        "issue-4100",
+        "issue-4112",
+        "release-4112",
+        "release-4124",
+        "release-4100"
+      ],
+      "latency_ms": 13.62,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "structured",
+      "question": "What symptoms were reported by Cedar during the invoice export?",
+      "expected": [
+        "report-4124"
+      ],
+      "ids": [
+        "noise-4124",
+        "report-4124",
+        "issue-4124",
+        "issue-4106",
+        "issue-4118",
+        "issue-4100",
+        "issue-4112",
+        "release-4112",
+        "release-4124",
+        "release-4100"
+      ],
+      "latency_ms": 13.97,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "graph",
+      "question": "What symptoms were reported by Cedar during the invoice export?",
+      "expected": [
+        "report-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "noise-4124",
+        "issue-4124",
+        "release-4124",
+        "issue-4106",
+        "issue-4118",
+        "issue-4100",
+        "issue-4112",
+        "release-4112",
+        "release-4100"
+      ],
+      "latency_ms": 14.01,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "keyword",
+      "question": "Which team owns the problem that Cedar reported?",
+      "expected": [
+        "report-4124",
+        "issue-4124"
+      ],
+      "ids": [
+        "noise-4124",
+        "report-4124",
+        "issue-4100",
+        "issue-4101",
+        "issue-4102",
+        "issue-4103",
+        "issue-4104",
+        "issue-4105",
+        "issue-4106",
+        "issue-4107"
+      ],
+      "latency_ms": 10.15,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "vector",
+      "question": "Which team owns the problem that Cedar reported?",
+      "expected": [
+        "report-4124",
+        "issue-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "noise-4124",
+        "report-4127",
+        "issue-4122",
+        "issue-4110",
+        "report-4103",
+        "report-4129",
+        "issue-4127",
+        "issue-4115",
+        "report-4117"
+      ],
+      "latency_ms": 13.04,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "hybrid",
+      "question": "Which team owns the problem that Cedar reported?",
+      "expected": [
+        "report-4124",
+        "issue-4124"
+      ],
+      "ids": [
+        "noise-4124",
+        "report-4124",
+        "issue-4110",
+        "issue-4122",
+        "issue-4103",
+        "issue-4100",
+        "issue-4104",
+        "issue-4101",
+        "issue-4107",
+        "issue-4115"
+      ],
+      "latency_ms": 13.35,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "structured",
+      "question": "Which team owns the problem that Cedar reported?",
+      "expected": [
+        "report-4124",
+        "issue-4124"
+      ],
+      "ids": [
+        "noise-4124",
+        "report-4124",
+        "issue-4110",
+        "issue-4122",
+        "issue-4103",
+        "issue-4100",
+        "issue-4104",
+        "issue-4101",
+        "issue-4107",
+        "issue-4115"
+      ],
+      "latency_ms": 13.46,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "graph",
+      "question": "Which team owns the problem that Cedar reported?",
+      "expected": [
+        "report-4124",
+        "issue-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "noise-4124",
+        "issue-4124",
+        "release-4124",
+        "issue-4110",
+        "issue-4122",
+        "issue-4103",
+        "issue-4100",
+        "issue-4104",
+        "issue-4101"
+      ],
+      "latency_ms": 13.35,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "keyword",
+      "question": "What workaround shipped for Cedar's invoice export problem?",
+      "expected": [
+        "report-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "noise-4124",
+        "release-4100",
+        "release-4106",
+        "release-4112",
+        "release-4118",
+        "release-4124",
+        "issue-4100",
+        "issue-4106",
+        "issue-4112",
+        "issue-4118"
+      ],
+      "latency_ms": 9.58,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.16666666666666666
+    },
+    {
+      "category": "mitigation",
+      "mode": "vector",
+      "question": "What workaround shipped for Cedar's invoice export problem?",
+      "expected": [
+        "report-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "noise-4124",
+        "release-4124",
+        "release-4112",
+        "release-4118",
+        "issue-4124",
+        "report-4100",
+        "release-4100",
+        "release-4106",
+        "issue-4118"
+      ],
+      "latency_ms": 13.18,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "hybrid",
+      "question": "What workaround shipped for Cedar's invoice export problem?",
+      "expected": [
+        "report-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "noise-4124",
+        "release-4112",
+        "release-4124",
+        "release-4100",
+        "report-4124",
+        "release-4118",
+        "release-4106",
+        "issue-4124",
+        "issue-4106",
+        "issue-4112"
+      ],
+      "latency_ms": 14.13,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.3333333333333333
+    },
+    {
+      "category": "mitigation",
+      "mode": "structured",
+      "question": "What workaround shipped for Cedar's invoice export problem?",
+      "expected": [
+        "report-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "noise-4124",
+        "report-4124",
+        "release-4112",
+        "release-4124",
+        "release-4100",
+        "release-4118",
+        "release-4106",
+        "issue-4124",
+        "issue-4106",
+        "issue-4112"
+      ],
+      "latency_ms": 14.27,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "graph",
+      "question": "What workaround shipped for Cedar's invoice export problem?",
+      "expected": [
+        "report-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "noise-4124",
+        "release-4124",
+        "issue-4124",
+        "release-4112",
+        "release-4100",
+        "release-4118",
+        "release-4106",
+        "issue-4106",
+        "issue-4112"
+      ],
+      "latency_ms": 14.27,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "keyword",
+      "question": "Find the ticket, owner and mitigation for Cedar seeing missing rows.",
+      "expected": [
+        "report-4124",
+        "issue-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "noise-4124",
+        "report-4102",
+        "report-4104",
+        "report-4123",
+        "report-4125",
+        "release-4100",
+        "release-4101",
+        "release-4102",
+        "release-4103"
+      ],
+      "latency_ms": 9.8,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "vector",
+      "question": "Find the ticket, owner and mitigation for Cedar seeing missing rows.",
+      "expected": [
+        "report-4124",
+        "issue-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "report-4104",
+        "report-4121",
+        "issue-4121",
+        "report-4125",
+        "report-4127",
+        "issue-4104",
+        "report-4123",
+        "noise-4124",
+        "issue-4123"
+      ],
+      "latency_ms": 14.78,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "hybrid",
+      "question": "Find the ticket, owner and mitigation for Cedar seeing missing rows.",
+      "expected": [
+        "report-4124",
+        "issue-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "report-4104",
+        "noise-4124",
+        "report-4125",
+        "report-4123",
+        "report-4102",
+        "report-4121",
+        "issue-4121",
+        "release-4104",
+        "issue-4104"
+      ],
+      "latency_ms": 14.26,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "structured",
+      "question": "Find the ticket, owner and mitigation for Cedar seeing missing rows.",
+      "expected": [
+        "report-4124",
+        "issue-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "noise-4124",
+        "report-4104",
+        "report-4125",
+        "report-4123",
+        "report-4102",
+        "report-4121",
+        "issue-4121",
+        "release-4104",
+        "issue-4104"
+      ],
+      "latency_ms": 14.58,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "graph",
+      "question": "Find the ticket, owner and mitigation for Cedar seeing missing rows.",
+      "expected": [
+        "report-4124",
+        "issue-4124",
+        "release-4124"
+      ],
+      "ids": [
+        "report-4124",
+        "noise-4124",
+        "issue-4124",
+        "report-4104",
+        "release-4124",
+        "report-4125",
+        "report-4123",
+        "report-4102",
+        "report-4121",
+        "issue-4121"
+      ],
+      "latency_ms": 14.25,
+      "recall5": 1.0,
+      "precision5": 0.6,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "keyword",
+      "question": "Who is assigned to #4125?",
+      "expected": [
+        "issue-4125"
+      ],
+      "ids": [
+        "issue-4125",
+        "release-4125",
+        "report-4125"
+      ],
+      "latency_ms": 9.17,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "vector",
+      "question": "Who is assigned to #4125?",
+      "expected": [
+        "issue-4125"
+      ],
+      "ids": [
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "release-4124",
+        "issue-4122",
+        "release-4104",
+        "release-4129"
+      ],
+      "latency_ms": 12.57,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.0,
+      "complete5": 0,
+      "mrr10": 0
+    },
+    {
+      "category": "identifier",
+      "mode": "hybrid",
+      "question": "Who is assigned to #4125?",
+      "expected": [
+        "issue-4125"
+      ],
+      "ids": [
+        "release-4125",
+        "issue-4125",
+        "release-4128",
+        "report-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "release-4124",
+        "issue-4122"
+      ],
+      "latency_ms": 12.61,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "identifier",
+      "mode": "structured",
+      "question": "Who is assigned to #4125?",
+      "expected": [
+        "issue-4125"
+      ],
+      "ids": [
+        "issue-4125",
+        "release-4125",
+        "report-4125",
+        "release-4128",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "release-4124",
+        "issue-4122"
+      ],
+      "latency_ms": 12.7,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "graph",
+      "question": "Who is assigned to #4125?",
+      "expected": [
+        "issue-4125"
+      ],
+      "ids": [
+        "issue-4125",
+        "release-4125",
+        "report-4125",
+        "release-4128",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "release-4124",
+        "issue-4122"
+      ],
+      "latency_ms": 12.94,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "keyword",
+      "question": "What symptoms were reported by Meadow during the contact import?",
+      "expected": [
+        "report-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "issue-4101",
+        "issue-4107",
+        "issue-4113",
+        "issue-4119",
+        "issue-4125",
+        "report-4125",
+        "noise-4101",
+        "noise-4107",
+        "noise-4113"
+      ],
+      "latency_ms": 9.46,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.14285714285714285
+    },
+    {
+      "category": "single",
+      "mode": "vector",
+      "question": "What symptoms were reported by Meadow during the contact import?",
+      "expected": [
+        "report-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "issue-4125",
+        "release-4119",
+        "release-4125",
+        "issue-4107",
+        "issue-4101",
+        "report-4119",
+        "release-4107",
+        "release-4101"
+      ],
+      "latency_ms": 13.11,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "hybrid",
+      "question": "What symptoms were reported by Meadow during the contact import?",
+      "expected": [
+        "report-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "report-4125",
+        "issue-4101",
+        "issue-4107",
+        "issue-4125",
+        "release-4119",
+        "issue-4113",
+        "issue-4119",
+        "release-4125",
+        "release-4107"
+      ],
+      "latency_ms": 13.18,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "structured",
+      "question": "What symptoms were reported by Meadow during the contact import?",
+      "expected": [
+        "report-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "report-4125",
+        "issue-4101",
+        "issue-4107",
+        "issue-4125",
+        "release-4119",
+        "issue-4113",
+        "issue-4119",
+        "release-4125",
+        "release-4107"
+      ],
+      "latency_ms": 13.5,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "graph",
+      "question": "What symptoms were reported by Meadow during the contact import?",
+      "expected": [
+        "report-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "issue-4125",
+        "release-4125",
+        "issue-4101",
+        "issue-4107",
+        "release-4119",
+        "issue-4113",
+        "issue-4119",
+        "release-4107"
+      ],
+      "latency_ms": 13.58,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "keyword",
+      "question": "Which team owns the problem that Meadow reported?",
+      "expected": [
+        "report-4125",
+        "issue-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "report-4125",
+        "issue-4100",
+        "issue-4101",
+        "issue-4102",
+        "issue-4103",
+        "issue-4104",
+        "issue-4105",
+        "issue-4106",
+        "issue-4107"
+      ],
+      "latency_ms": 9.36,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "vector",
+      "question": "Which team owns the problem that Meadow reported?",
+      "expected": [
+        "report-4125",
+        "issue-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "report-4125",
+        "issue-4122",
+        "issue-4116",
+        "issue-4110",
+        "issue-4103",
+        "report-4129",
+        "report-4117",
+        "issue-4128",
+        "issue-4104"
+      ],
+      "latency_ms": 12.88,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "hybrid",
+      "question": "Which team owns the problem that Meadow reported?",
+      "expected": [
+        "report-4125",
+        "issue-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "report-4125",
+        "issue-4103",
+        "issue-4110",
+        "issue-4104",
+        "issue-4116",
+        "issue-4122",
+        "issue-4100",
+        "issue-4101",
+        "issue-4107"
+      ],
+      "latency_ms": 13.4,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "structured",
+      "question": "Which team owns the problem that Meadow reported?",
+      "expected": [
+        "report-4125",
+        "issue-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "report-4125",
+        "issue-4103",
+        "issue-4110",
+        "issue-4104",
+        "issue-4116",
+        "issue-4122",
+        "issue-4100",
+        "issue-4101",
+        "issue-4107"
+      ],
+      "latency_ms": 13.36,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "graph",
+      "question": "Which team owns the problem that Meadow reported?",
+      "expected": [
+        "report-4125",
+        "issue-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "issue-4125",
+        "issue-4103",
+        "release-4125",
+        "issue-4110",
+        "issue-4104",
+        "issue-4116",
+        "issue-4122",
+        "issue-4100"
+      ],
+      "latency_ms": 13.3,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "keyword",
+      "question": "What workaround shipped for Meadow's contact import problem?",
+      "expected": [
+        "report-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "release-4101",
+        "release-4107",
+        "release-4113",
+        "release-4119",
+        "release-4125",
+        "issue-4101",
+        "issue-4107",
+        "issue-4113",
+        "issue-4119"
+      ],
+      "latency_ms": 9.6,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.16666666666666666
+    },
+    {
+      "category": "mitigation",
+      "mode": "vector",
+      "question": "What workaround shipped for Meadow's contact import problem?",
+      "expected": [
+        "report-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "release-4119",
+        "release-4125",
+        "release-4107",
+        "release-4101",
+        "release-4113",
+        "report-4119",
+        "issue-4125",
+        "issue-4101"
+      ],
+      "latency_ms": 13.12,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "hybrid",
+      "question": "What workaround shipped for Meadow's contact import problem?",
+      "expected": [
+        "report-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "release-4101",
+        "release-4107",
+        "release-4119",
+        "report-4125",
+        "release-4125",
+        "release-4113",
+        "issue-4101",
+        "issue-4107",
+        "issue-4125"
+      ],
+      "latency_ms": 13.33,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.2
+    },
+    {
+      "category": "mitigation",
+      "mode": "structured",
+      "question": "What workaround shipped for Meadow's contact import problem?",
+      "expected": [
+        "report-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "noise-4125",
+        "report-4125",
+        "release-4101",
+        "release-4107",
+        "release-4119",
+        "release-4125",
+        "release-4113",
+        "issue-4101",
+        "issue-4107",
+        "issue-4125"
+      ],
+      "latency_ms": 13.69,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "graph",
+      "question": "What workaround shipped for Meadow's contact import problem?",
+      "expected": [
+        "report-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "release-4125",
+        "issue-4125",
+        "release-4101",
+        "release-4107",
+        "release-4119",
+        "release-4113",
+        "issue-4101",
+        "issue-4107"
+      ],
+      "latency_ms": 13.67,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "keyword",
+      "question": "Find the ticket, owner and mitigation for Meadow seeing missing rows.",
+      "expected": [
+        "report-4125",
+        "issue-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "report-4102",
+        "report-4104",
+        "report-4123",
+        "release-4100",
+        "release-4101",
+        "release-4102",
+        "release-4103",
+        "release-4104"
+      ],
+      "latency_ms": 9.59,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "vector",
+      "question": "Find the ticket, owner and mitigation for Meadow seeing missing rows.",
+      "expected": [
+        "report-4125",
+        "issue-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "report-4123",
+        "issue-4104",
+        "report-4102",
+        "report-4121",
+        "report-4104",
+        "report-4124",
+        "issue-4123",
+        "issue-4121"
+      ],
+      "latency_ms": 13.73,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "hybrid",
+      "question": "Find the ticket, owner and mitigation for Meadow seeing missing rows.",
+      "expected": [
+        "report-4125",
+        "issue-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "report-4102",
+        "report-4123",
+        "report-4104",
+        "issue-4104",
+        "release-4104",
+        "report-4121",
+        "report-4124",
+        "issue-4123"
+      ],
+      "latency_ms": 13.99,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "structured",
+      "question": "Find the ticket, owner and mitigation for Meadow seeing missing rows.",
+      "expected": [
+        "report-4125",
+        "issue-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "report-4102",
+        "report-4123",
+        "report-4104",
+        "issue-4104",
+        "release-4104",
+        "report-4121",
+        "report-4124",
+        "issue-4123"
+      ],
+      "latency_ms": 14.31,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "graph",
+      "question": "Find the ticket, owner and mitigation for Meadow seeing missing rows.",
+      "expected": [
+        "report-4125",
+        "issue-4125",
+        "release-4125"
+      ],
+      "ids": [
+        "report-4125",
+        "noise-4125",
+        "issue-4125",
+        "release-4125",
+        "report-4102",
+        "report-4123",
+        "report-4104",
+        "issue-4104",
+        "release-4104",
+        "report-4121"
+      ],
+      "latency_ms": 14.31,
+      "recall5": 1.0,
+      "precision5": 0.6,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "keyword",
+      "question": "Who is assigned to #4126?",
+      "expected": [
+        "issue-4126"
+      ],
+      "ids": [
+        "issue-4126",
+        "release-4126",
+        "report-4126"
+      ],
+      "latency_ms": 9.15,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "vector",
+      "question": "Who is assigned to #4126?",
+      "expected": [
+        "issue-4126"
+      ],
+      "ids": [
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "release-4124",
+        "issue-4122",
+        "release-4104",
+        "report-4126"
+      ],
+      "latency_ms": 12.49,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.0,
+      "complete5": 0,
+      "mrr10": 0
+    },
+    {
+      "category": "identifier",
+      "mode": "hybrid",
+      "question": "Who is assigned to #4126?",
+      "expected": [
+        "issue-4126"
+      ],
+      "ids": [
+        "release-4126",
+        "report-4126",
+        "issue-4126",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4120",
+        "release-4116",
+        "release-4124",
+        "issue-4122"
+      ],
+      "latency_ms": 12.42,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.3333333333333333
+    },
+    {
+      "category": "identifier",
+      "mode": "structured",
+      "question": "Who is assigned to #4126?",
+      "expected": [
+        "issue-4126"
+      ],
+      "ids": [
+        "issue-4126",
+        "release-4126",
+        "report-4126",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4120",
+        "release-4116",
+        "release-4124",
+        "issue-4122"
+      ],
+      "latency_ms": 12.75,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "graph",
+      "question": "Who is assigned to #4126?",
+      "expected": [
+        "issue-4126"
+      ],
+      "ids": [
+        "issue-4126",
+        "release-4126",
+        "report-4126",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4120",
+        "release-4116",
+        "release-4124",
+        "issue-4122"
+      ],
+      "latency_ms": 12.72,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "keyword",
+      "question": "What symptoms were reported by Marlin during the batch scheduler?",
+      "expected": [
+        "report-4126"
+      ],
+      "ids": [
+        "noise-4126",
+        "issue-4102",
+        "issue-4108",
+        "issue-4114",
+        "issue-4120",
+        "issue-4126",
+        "report-4126",
+        "noise-4102",
+        "noise-4108",
+        "noise-4114"
+      ],
+      "latency_ms": 9.35,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.14285714285714285
+    },
+    {
+      "category": "single",
+      "mode": "vector",
+      "question": "What symptoms were reported by Marlin during the batch scheduler?",
+      "expected": [
+        "report-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "noise-4126",
+        "issue-4102",
+        "report-4102",
+        "issue-4108",
+        "issue-4114",
+        "issue-4120",
+        "report-4108",
+        "release-4126",
+        "release-4114"
+      ],
+      "latency_ms": 13.41,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "hybrid",
+      "question": "What symptoms were reported by Marlin during the batch scheduler?",
+      "expected": [
+        "report-4126"
+      ],
+      "ids": [
+        "noise-4126",
+        "issue-4102",
+        "report-4126",
+        "issue-4108",
+        "issue-4114",
+        "issue-4120",
+        "issue-4126",
+        "report-4102",
+        "noise-4102",
+        "release-4114"
+      ],
+      "latency_ms": 13.74,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.3333333333333333
+    },
+    {
+      "category": "single",
+      "mode": "structured",
+      "question": "What symptoms were reported by Marlin during the batch scheduler?",
+      "expected": [
+        "report-4126"
+      ],
+      "ids": [
+        "noise-4126",
+        "report-4126",
+        "issue-4102",
+        "issue-4108",
+        "issue-4114",
+        "issue-4120",
+        "issue-4126",
+        "report-4102",
+        "noise-4102",
+        "release-4114"
+      ],
+      "latency_ms": 13.87,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "graph",
+      "question": "What symptoms were reported by Marlin during the batch scheduler?",
+      "expected": [
+        "report-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "noise-4126",
+        "issue-4126",
+        "release-4126",
+        "issue-4102",
+        "issue-4108",
+        "issue-4114",
+        "issue-4120",
+        "report-4102",
+        "noise-4102"
+      ],
+      "latency_ms": 13.99,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "keyword",
+      "question": "Which team owns the problem that Marlin reported?",
+      "expected": [
+        "report-4126",
+        "issue-4126"
+      ],
+      "ids": [
+        "noise-4126",
+        "report-4126",
+        "issue-4100",
+        "issue-4101",
+        "issue-4102",
+        "issue-4103",
+        "issue-4104",
+        "issue-4105",
+        "issue-4106",
+        "issue-4107"
+      ],
+      "latency_ms": 9.43,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "vector",
+      "question": "Which team owns the problem that Marlin reported?",
+      "expected": [
+        "report-4126",
+        "issue-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "noise-4126",
+        "issue-4107",
+        "issue-4115",
+        "issue-4129",
+        "issue-4116",
+        "issue-4110",
+        "issue-4122",
+        "issue-4103",
+        "issue-4117"
+      ],
+      "latency_ms": 12.72,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "hybrid",
+      "question": "Which team owns the problem that Marlin reported?",
+      "expected": [
+        "report-4126",
+        "issue-4126"
+      ],
+      "ids": [
+        "noise-4126",
+        "report-4126",
+        "issue-4107",
+        "issue-4103",
+        "issue-4100",
+        "issue-4115",
+        "issue-4104",
+        "issue-4110",
+        "issue-4101",
+        "issue-4116"
+      ],
+      "latency_ms": 12.71,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "structured",
+      "question": "Which team owns the problem that Marlin reported?",
+      "expected": [
+        "report-4126",
+        "issue-4126"
+      ],
+      "ids": [
+        "noise-4126",
+        "report-4126",
+        "issue-4107",
+        "issue-4103",
+        "issue-4100",
+        "issue-4115",
+        "issue-4104",
+        "issue-4110",
+        "issue-4101",
+        "issue-4116"
+      ],
+      "latency_ms": 13.14,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "graph",
+      "question": "Which team owns the problem that Marlin reported?",
+      "expected": [
+        "report-4126",
+        "issue-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "noise-4126",
+        "issue-4126",
+        "issue-4107",
+        "release-4126",
+        "issue-4103",
+        "issue-4100",
+        "issue-4115",
+        "issue-4104",
+        "issue-4110"
+      ],
+      "latency_ms": 13.0,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "keyword",
+      "question": "What workaround shipped for Marlin's batch scheduler problem?",
+      "expected": [
+        "report-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "noise-4126",
+        "release-4102",
+        "release-4108",
+        "release-4114",
+        "release-4120",
+        "release-4126",
+        "issue-4102",
+        "issue-4108",
+        "issue-4114",
+        "issue-4120"
+      ],
+      "latency_ms": 9.53,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.16666666666666666
+    },
+    {
+      "category": "mitigation",
+      "mode": "vector",
+      "question": "What workaround shipped for Marlin's batch scheduler problem?",
+      "expected": [
+        "report-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "noise-4126",
+        "release-4126",
+        "issue-4102",
+        "issue-4108",
+        "issue-4120",
+        "report-4102",
+        "report-4108",
+        "issue-4114",
+        "release-4114"
+      ],
+      "latency_ms": 13.14,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "hybrid",
+      "question": "What workaround shipped for Marlin's batch scheduler problem?",
+      "expected": [
+        "report-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "noise-4126",
+        "release-4126",
+        "report-4126",
+        "issue-4102",
+        "release-4102",
+        "issue-4108",
+        "release-4114",
+        "release-4108",
+        "issue-4120",
+        "release-4120"
+      ],
+      "latency_ms": 13.57,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "structured",
+      "question": "What workaround shipped for Marlin's batch scheduler problem?",
+      "expected": [
+        "report-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "noise-4126",
+        "report-4126",
+        "release-4126",
+        "issue-4102",
+        "release-4102",
+        "issue-4108",
+        "release-4114",
+        "release-4108",
+        "issue-4120",
+        "release-4120"
+      ],
+      "latency_ms": 13.88,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "graph",
+      "question": "What workaround shipped for Marlin's batch scheduler problem?",
+      "expected": [
+        "report-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "noise-4126",
+        "release-4126",
+        "issue-4126",
+        "issue-4102",
+        "release-4102",
+        "issue-4108",
+        "release-4114",
+        "release-4108",
+        "issue-4120"
+      ],
+      "latency_ms": 13.71,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "keyword",
+      "question": "Find the ticket, owner and mitigation for Marlin seeing duplicate jobs.",
+      "expected": [
+        "report-4126",
+        "issue-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "noise-4126",
+        "report-4105",
+        "report-4110",
+        "report-4113",
+        "report-4119",
+        "report-4122",
+        "release-4100",
+        "release-4101",
+        "release-4102"
+      ],
+      "latency_ms": 9.55,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "vector",
+      "question": "Find the ticket, owner and mitigation for Marlin seeing duplicate jobs.",
+      "expected": [
+        "report-4126",
+        "issue-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "issue-4122",
+        "issue-4119",
+        "issue-4113",
+        "issue-4110",
+        "issue-4126",
+        "report-4110",
+        "report-4113",
+        "report-4105",
+        "report-4122"
+      ],
+      "latency_ms": 13.79,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.6666666666666666,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "hybrid",
+      "question": "Find the ticket, owner and mitigation for Marlin seeing duplicate jobs.",
+      "expected": [
+        "report-4126",
+        "issue-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "report-4110",
+        "report-4105",
+        "report-4113",
+        "noise-4126",
+        "report-4122",
+        "report-4119",
+        "issue-4122",
+        "issue-4119",
+        "issue-4113"
+      ],
+      "latency_ms": 14.09,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "structured",
+      "question": "Find the ticket, owner and mitigation for Marlin seeing duplicate jobs.",
+      "expected": [
+        "report-4126",
+        "issue-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "noise-4126",
+        "report-4110",
+        "report-4105",
+        "report-4113",
+        "report-4122",
+        "report-4119",
+        "issue-4122",
+        "issue-4119",
+        "issue-4113"
+      ],
+      "latency_ms": 14.45,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "graph",
+      "question": "Find the ticket, owner and mitigation for Marlin seeing duplicate jobs.",
+      "expected": [
+        "report-4126",
+        "issue-4126",
+        "release-4126"
+      ],
+      "ids": [
+        "report-4126",
+        "noise-4126",
+        "issue-4126",
+        "release-4126",
+        "report-4110",
+        "report-4105",
+        "report-4113",
+        "report-4122",
+        "report-4119",
+        "issue-4122"
+      ],
+      "latency_ms": 14.4,
+      "recall5": 1.0,
+      "precision5": 0.6,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "keyword",
+      "question": "Who is assigned to #4127?",
+      "expected": [
+        "issue-4127"
+      ],
+      "ids": [
+        "issue-4127",
+        "release-4127",
+        "report-4127"
+      ],
+      "latency_ms": 9.26,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "vector",
+      "question": "Who is assigned to #4127?",
+      "expected": [
+        "issue-4127"
+      ],
+      "ids": [
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4116",
+        "release-4120",
+        "issue-4122",
+        "release-4124",
+        "release-4117",
+        "report-4126"
+      ],
+      "latency_ms": 12.48,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.0,
+      "complete5": 0,
+      "mrr10": 0
+    },
+    {
+      "category": "identifier",
+      "mode": "hybrid",
+      "question": "Who is assigned to #4127?",
+      "expected": [
+        "issue-4127"
+      ],
+      "ids": [
+        "release-4127",
+        "issue-4127",
+        "release-4128",
+        "report-4127",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4116",
+        "release-4120",
+        "issue-4122"
+      ],
+      "latency_ms": 12.39,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "identifier",
+      "mode": "structured",
+      "question": "Who is assigned to #4127?",
+      "expected": [
+        "issue-4127"
+      ],
+      "ids": [
+        "issue-4127",
+        "release-4127",
+        "report-4127",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4116",
+        "release-4120",
+        "issue-4122"
+      ],
+      "latency_ms": 12.81,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "graph",
+      "question": "Who is assigned to #4127?",
+      "expected": [
+        "issue-4127"
+      ],
+      "ids": [
+        "issue-4127",
+        "release-4127",
+        "report-4127",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4116",
+        "release-4120",
+        "issue-4122"
+      ],
+      "latency_ms": 12.71,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "keyword",
+      "question": "What symptoms were reported by Hawthorn during the catalog refresh?",
+      "expected": [
+        "report-4127"
+      ],
+      "ids": [
+        "noise-4127",
+        "issue-4103",
+        "issue-4109",
+        "issue-4115",
+        "issue-4121",
+        "issue-4127",
+        "report-4127",
+        "release-4127",
+        "noise-4103",
+        "noise-4109"
+      ],
+      "latency_ms": 10.56,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.14285714285714285
+    },
+    {
+      "category": "single",
+      "mode": "vector",
+      "question": "What symptoms were reported by Hawthorn during the catalog refresh?",
+      "expected": [
+        "report-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "noise-4127",
+        "report-4103",
+        "issue-4121",
+        "release-4115",
+        "issue-4103",
+        "issue-4127",
+        "issue-4109",
+        "issue-4115",
+        "report-4115"
+      ],
+      "latency_ms": 13.73,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "hybrid",
+      "question": "What symptoms were reported by Hawthorn during the catalog refresh?",
+      "expected": [
+        "report-4127"
+      ],
+      "ids": [
+        "noise-4127",
+        "report-4127",
+        "issue-4103",
+        "issue-4121",
+        "issue-4109",
+        "issue-4115",
+        "issue-4127",
+        "report-4103",
+        "release-4115",
+        "release-4127"
+      ],
+      "latency_ms": 13.69,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "structured",
+      "question": "What symptoms were reported by Hawthorn during the catalog refresh?",
+      "expected": [
+        "report-4127"
+      ],
+      "ids": [
+        "noise-4127",
+        "report-4127",
+        "issue-4103",
+        "issue-4121",
+        "issue-4109",
+        "issue-4115",
+        "issue-4127",
+        "report-4103",
+        "release-4115",
+        "release-4127"
+      ],
+      "latency_ms": 13.81,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "graph",
+      "question": "What symptoms were reported by Hawthorn during the catalog refresh?",
+      "expected": [
+        "report-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "noise-4127",
+        "issue-4127",
+        "release-4127",
+        "issue-4103",
+        "issue-4121",
+        "issue-4109",
+        "issue-4115",
+        "report-4103",
+        "release-4115"
+      ],
+      "latency_ms": 13.6,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "keyword",
+      "question": "Which team owns the problem that Hawthorn reported?",
+      "expected": [
+        "report-4127",
+        "issue-4127"
+      ],
+      "ids": [
+        "noise-4127",
+        "report-4127",
+        "issue-4100",
+        "issue-4101",
+        "issue-4102",
+        "issue-4103",
+        "issue-4104",
+        "issue-4105",
+        "issue-4106",
+        "issue-4107"
+      ],
+      "latency_ms": 9.49,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "vector",
+      "question": "Which team owns the problem that Hawthorn reported?",
+      "expected": [
+        "report-4127",
+        "issue-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "noise-4127",
+        "report-4117",
+        "issue-4115",
+        "issue-4127",
+        "issue-4103",
+        "report-4118",
+        "issue-4129",
+        "issue-4107",
+        "issue-4117"
+      ],
+      "latency_ms": 12.97,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "hybrid",
+      "question": "Which team owns the problem that Hawthorn reported?",
+      "expected": [
+        "report-4127",
+        "issue-4127"
+      ],
+      "ids": [
+        "noise-4127",
+        "report-4127",
+        "issue-4103",
+        "issue-4115",
+        "issue-4100",
+        "issue-4107",
+        "issue-4101",
+        "issue-4104",
+        "issue-4127",
+        "issue-4111"
+      ],
+      "latency_ms": 13.01,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "structured",
+      "question": "Which team owns the problem that Hawthorn reported?",
+      "expected": [
+        "report-4127",
+        "issue-4127"
+      ],
+      "ids": [
+        "noise-4127",
+        "report-4127",
+        "issue-4103",
+        "issue-4115",
+        "issue-4100",
+        "issue-4107",
+        "issue-4101",
+        "issue-4104",
+        "issue-4127",
+        "issue-4111"
+      ],
+      "latency_ms": 13.33,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "graph",
+      "question": "Which team owns the problem that Hawthorn reported?",
+      "expected": [
+        "report-4127",
+        "issue-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "noise-4127",
+        "issue-4127",
+        "issue-4103",
+        "release-4127",
+        "issue-4115",
+        "issue-4100",
+        "issue-4107",
+        "issue-4101",
+        "issue-4104"
+      ],
+      "latency_ms": 13.38,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "keyword",
+      "question": "What workaround shipped for Hawthorn's catalog refresh problem?",
+      "expected": [
+        "report-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "release-4127",
+        "noise-4127",
+        "release-4103",
+        "release-4109",
+        "release-4115",
+        "release-4121",
+        "issue-4103",
+        "issue-4109",
+        "issue-4115",
+        "issue-4121"
+      ],
+      "latency_ms": 9.5,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "vector",
+      "question": "What workaround shipped for Hawthorn's catalog refresh problem?",
+      "expected": [
+        "report-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "noise-4127",
+        "report-4127",
+        "report-4103",
+        "release-4115",
+        "release-4109",
+        "issue-4103",
+        "issue-4109",
+        "issue-4121",
+        "release-4127",
+        "issue-4127"
+      ],
+      "latency_ms": 13.44,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "hybrid",
+      "question": "What workaround shipped for Hawthorn's catalog refresh problem?",
+      "expected": [
+        "report-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "noise-4127",
+        "release-4127",
+        "release-4109",
+        "release-4115",
+        "report-4127",
+        "issue-4103",
+        "release-4103",
+        "issue-4109",
+        "release-4121",
+        "issue-4121"
+      ],
+      "latency_ms": 13.85,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "structured",
+      "question": "What workaround shipped for Hawthorn's catalog refresh problem?",
+      "expected": [
+        "report-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "noise-4127",
+        "report-4127",
+        "release-4127",
+        "release-4109",
+        "release-4115",
+        "issue-4103",
+        "release-4103",
+        "issue-4109",
+        "release-4121",
+        "issue-4121"
+      ],
+      "latency_ms": 13.97,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "graph",
+      "question": "What workaround shipped for Hawthorn's catalog refresh problem?",
+      "expected": [
+        "report-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "noise-4127",
+        "release-4127",
+        "issue-4127",
+        "release-4109",
+        "release-4115",
+        "issue-4103",
+        "release-4103",
+        "issue-4109",
+        "release-4121"
+      ],
+      "latency_ms": 14.25,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "keyword",
+      "question": "Find the ticket, owner and mitigation for Hawthorn seeing a frozen progress bar.",
+      "expected": [
+        "report-4127",
+        "issue-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "report-4114",
+        "report-4128",
+        "noise-4127",
+        "issue-4114",
+        "issue-4127",
+        "issue-4128",
+        "release-4100",
+        "release-4101",
+        "release-4102"
+      ],
+      "latency_ms": 9.63,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.6666666666666666,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "vector",
+      "question": "Find the ticket, owner and mitigation for Hawthorn seeing a frozen progress bar.",
+      "expected": [
+        "report-4127",
+        "issue-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "report-4128",
+        "noise-4127",
+        "issue-4127",
+        "issue-4128",
+        "report-4118",
+        "report-4114",
+        "report-4117",
+        "report-4103",
+        "issue-4114"
+      ],
+      "latency_ms": 14.26,
+      "recall5": 0.6666666666666666,
+      "precision5": 0.4,
+      "recall10": 0.6666666666666666,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "hybrid",
+      "question": "Find the ticket, owner and mitigation for Hawthorn seeing a frozen progress bar.",
+      "expected": [
+        "report-4127",
+        "issue-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "report-4128",
+        "noise-4127",
+        "report-4114",
+        "issue-4127",
+        "issue-4128",
+        "issue-4114",
+        "release-4104",
+        "report-4117",
+        "release-4102"
+      ],
+      "latency_ms": 14.64,
+      "recall5": 0.6666666666666666,
+      "precision5": 0.4,
+      "recall10": 0.6666666666666666,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "structured",
+      "question": "Find the ticket, owner and mitigation for Hawthorn seeing a frozen progress bar.",
+      "expected": [
+        "report-4127",
+        "issue-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "noise-4127",
+        "report-4128",
+        "report-4114",
+        "issue-4127",
+        "issue-4128",
+        "issue-4114",
+        "release-4104",
+        "report-4117",
+        "release-4102"
+      ],
+      "latency_ms": 14.98,
+      "recall5": 0.6666666666666666,
+      "precision5": 0.4,
+      "recall10": 0.6666666666666666,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "graph",
+      "question": "Find the ticket, owner and mitigation for Hawthorn seeing a frozen progress bar.",
+      "expected": [
+        "report-4127",
+        "issue-4127",
+        "release-4127"
+      ],
+      "ids": [
+        "report-4127",
+        "noise-4127",
+        "issue-4127",
+        "report-4128",
+        "release-4127",
+        "report-4114",
+        "issue-4128",
+        "issue-4114",
+        "release-4104",
+        "report-4117"
+      ],
+      "latency_ms": 15.17,
+      "recall5": 1.0,
+      "precision5": 0.6,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "keyword",
+      "question": "Who is assigned to #4128?",
+      "expected": [
+        "issue-4128"
+      ],
+      "ids": [
+        "issue-4128",
+        "release-4128",
+        "report-4128"
+      ],
+      "latency_ms": 9.24,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "vector",
+      "question": "Who is assigned to #4128?",
+      "expected": [
+        "issue-4128"
+      ],
+      "ids": [
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "issue-4122",
+        "release-4104",
+        "release-4110",
+        "release-4124"
+      ],
+      "latency_ms": 12.4,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.0,
+      "complete5": 0,
+      "mrr10": 0
+    },
+    {
+      "category": "identifier",
+      "mode": "hybrid",
+      "question": "Who is assigned to #4128?",
+      "expected": [
+        "issue-4128"
+      ],
+      "ids": [
+        "release-4128",
+        "issue-4128",
+        "report-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "issue-4122",
+        "release-4104"
+      ],
+      "latency_ms": 12.66,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "identifier",
+      "mode": "structured",
+      "question": "Who is assigned to #4128?",
+      "expected": [
+        "issue-4128"
+      ],
+      "ids": [
+        "issue-4128",
+        "release-4128",
+        "report-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "issue-4122",
+        "release-4104"
+      ],
+      "latency_ms": 12.8,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "graph",
+      "question": "Who is assigned to #4128?",
+      "expected": [
+        "issue-4128"
+      ],
+      "ids": [
+        "issue-4128",
+        "release-4128",
+        "report-4128",
+        "release-4125",
+        "release-4122",
+        "release-4126",
+        "release-4120",
+        "release-4116",
+        "issue-4122",
+        "release-4104"
+      ],
+      "latency_ms": 12.73,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "keyword",
+      "question": "What symptoms were reported by Briar during the warehouse connector?",
+      "expected": [
+        "report-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "issue-4104",
+        "issue-4110",
+        "issue-4116",
+        "issue-4122",
+        "issue-4128",
+        "report-4128",
+        "noise-4104",
+        "noise-4110",
+        "noise-4116"
+      ],
+      "latency_ms": 9.34,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.14285714285714285
+    },
+    {
+      "category": "single",
+      "mode": "vector",
+      "question": "What symptoms were reported by Briar during the warehouse connector?",
+      "expected": [
+        "report-4128"
+      ],
+      "ids": [
+        "report-4128",
+        "issue-4104",
+        "noise-4128",
+        "issue-4116",
+        "issue-4128",
+        "release-4128",
+        "release-4116",
+        "report-4104",
+        "issue-4122",
+        "report-4110"
+      ],
+      "latency_ms": 13.51,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "hybrid",
+      "question": "What symptoms were reported by Briar during the warehouse connector?",
+      "expected": [
+        "report-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "issue-4104",
+        "report-4128",
+        "issue-4116",
+        "issue-4128",
+        "issue-4110",
+        "issue-4122",
+        "release-4128",
+        "release-4116",
+        "noise-4110"
+      ],
+      "latency_ms": 13.84,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.3333333333333333
+    },
+    {
+      "category": "single",
+      "mode": "structured",
+      "question": "What symptoms were reported by Briar during the warehouse connector?",
+      "expected": [
+        "report-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "report-4128",
+        "issue-4104",
+        "issue-4116",
+        "issue-4128",
+        "issue-4110",
+        "issue-4122",
+        "release-4128",
+        "release-4116",
+        "noise-4110"
+      ],
+      "latency_ms": 13.95,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "graph",
+      "question": "What symptoms were reported by Briar during the warehouse connector?",
+      "expected": [
+        "report-4128"
+      ],
+      "ids": [
+        "report-4128",
+        "noise-4128",
+        "issue-4128",
+        "release-4128",
+        "issue-4104",
+        "issue-4116",
+        "issue-4110",
+        "issue-4122",
+        "release-4116",
+        "noise-4110"
+      ],
+      "latency_ms": 13.93,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "keyword",
+      "question": "Which team owns the problem that Briar reported?",
+      "expected": [
+        "report-4128",
+        "issue-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "report-4128",
+        "issue-4100",
+        "issue-4101",
+        "issue-4102",
+        "issue-4103",
+        "issue-4104",
+        "issue-4105",
+        "issue-4106",
+        "issue-4107"
+      ],
+      "latency_ms": 9.43,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "vector",
+      "question": "Which team owns the problem that Briar reported?",
+      "expected": [
+        "report-4128",
+        "issue-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "issue-4117",
+        "issue-4129",
+        "issue-4111",
+        "issue-4123",
+        "report-4128",
+        "issue-4107",
+        "issue-4115",
+        "issue-4103",
+        "issue-4127"
+      ],
+      "latency_ms": 12.97,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.16666666666666666
+    },
+    {
+      "category": "owner",
+      "mode": "hybrid",
+      "question": "Which team owns the problem that Briar reported?",
+      "expected": [
+        "report-4128",
+        "issue-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "report-4128",
+        "issue-4100",
+        "issue-4117",
+        "issue-4103",
+        "issue-4111",
+        "issue-4101",
+        "issue-4107",
+        "issue-4129",
+        "issue-4106"
+      ],
+      "latency_ms": 13.23,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "structured",
+      "question": "Which team owns the problem that Briar reported?",
+      "expected": [
+        "report-4128",
+        "issue-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "report-4128",
+        "issue-4100",
+        "issue-4117",
+        "issue-4103",
+        "issue-4111",
+        "issue-4101",
+        "issue-4107",
+        "issue-4129",
+        "issue-4106"
+      ],
+      "latency_ms": 13.6,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "graph",
+      "question": "Which team owns the problem that Briar reported?",
+      "expected": [
+        "report-4128",
+        "issue-4128"
+      ],
+      "ids": [
+        "report-4128",
+        "noise-4128",
+        "issue-4128",
+        "release-4128",
+        "issue-4100",
+        "issue-4117",
+        "issue-4103",
+        "issue-4111",
+        "issue-4101",
+        "issue-4107"
+      ],
+      "latency_ms": 13.39,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "keyword",
+      "question": "What workaround shipped for Briar's warehouse connector problem?",
+      "expected": [
+        "report-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "release-4104",
+        "release-4110",
+        "release-4116",
+        "release-4122",
+        "release-4128",
+        "issue-4104",
+        "issue-4110",
+        "issue-4116",
+        "issue-4122"
+      ],
+      "latency_ms": 9.57,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.16666666666666666
+    },
+    {
+      "category": "mitigation",
+      "mode": "vector",
+      "question": "What workaround shipped for Briar's warehouse connector problem?",
+      "expected": [
+        "report-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "report-4128",
+        "issue-4116",
+        "issue-4104",
+        "issue-4128",
+        "release-4128",
+        "release-4116",
+        "report-4104",
+        "report-4110",
+        "release-4104"
+      ],
+      "latency_ms": 13.06,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "hybrid",
+      "question": "What workaround shipped for Briar's warehouse connector problem?",
+      "expected": [
+        "report-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "release-4104",
+        "issue-4104",
+        "release-4116",
+        "issue-4116",
+        "report-4128",
+        "release-4128",
+        "issue-4128",
+        "release-4110",
+        "release-4122"
+      ],
+      "latency_ms": 13.51,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.16666666666666666
+    },
+    {
+      "category": "mitigation",
+      "mode": "structured",
+      "question": "What workaround shipped for Briar's warehouse connector problem?",
+      "expected": [
+        "report-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "noise-4128",
+        "report-4128",
+        "release-4104",
+        "issue-4104",
+        "release-4116",
+        "issue-4116",
+        "release-4128",
+        "issue-4128",
+        "release-4110",
+        "release-4122"
+      ],
+      "latency_ms": 13.67,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "graph",
+      "question": "What workaround shipped for Briar's warehouse connector problem?",
+      "expected": [
+        "report-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "report-4128",
+        "noise-4128",
+        "release-4128",
+        "issue-4128",
+        "release-4104",
+        "issue-4104",
+        "release-4116",
+        "issue-4116",
+        "release-4110",
+        "release-4122"
+      ],
+      "latency_ms": 13.68,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "keyword",
+      "question": "Find the ticket, owner and mitigation for Briar seeing a frozen progress bar.",
+      "expected": [
+        "report-4128",
+        "issue-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "report-4128",
+        "report-4114",
+        "noise-4128",
+        "issue-4114",
+        "issue-4127",
+        "issue-4128",
+        "report-4127",
+        "release-4100",
+        "release-4101",
+        "release-4102"
+      ],
+      "latency_ms": 9.76,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.6666666666666666,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "vector",
+      "question": "Find the ticket, owner and mitigation for Briar seeing a frozen progress bar.",
+      "expected": [
+        "report-4128",
+        "issue-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "report-4128",
+        "report-4127",
+        "report-4114",
+        "issue-4127",
+        "issue-4128",
+        "issue-4114",
+        "report-4123",
+        "issue-4111",
+        "noise-4128",
+        "report-4118"
+      ],
+      "latency_ms": 14.1,
+      "recall5": 0.6666666666666666,
+      "precision5": 0.4,
+      "recall10": 0.6666666666666666,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "hybrid",
+      "question": "Find the ticket, owner and mitigation for Briar seeing a frozen progress bar.",
+      "expected": [
+        "report-4128",
+        "issue-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "report-4128",
+        "report-4114",
+        "report-4127",
+        "issue-4127",
+        "issue-4114",
+        "noise-4128",
+        "issue-4128",
+        "release-4117",
+        "report-4123",
+        "release-4104"
+      ],
+      "latency_ms": 14.63,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.6666666666666666,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "structured",
+      "question": "Find the ticket, owner and mitigation for Briar seeing a frozen progress bar.",
+      "expected": [
+        "report-4128",
+        "issue-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "report-4128",
+        "noise-4128",
+        "report-4114",
+        "report-4127",
+        "issue-4127",
+        "issue-4114",
+        "issue-4128",
+        "release-4117",
+        "report-4123",
+        "release-4104"
+      ],
+      "latency_ms": 15.02,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.6666666666666666,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "graph",
+      "question": "Find the ticket, owner and mitigation for Briar seeing a frozen progress bar.",
+      "expected": [
+        "report-4128",
+        "issue-4128",
+        "release-4128"
+      ],
+      "ids": [
+        "report-4128",
+        "issue-4128",
+        "noise-4128",
+        "report-4114",
+        "release-4128",
+        "report-4127",
+        "issue-4127",
+        "issue-4114",
+        "release-4117",
+        "report-4123"
+      ],
+      "latency_ms": 14.91,
+      "recall5": 1.0,
+      "precision5": 0.6,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "keyword",
+      "question": "Who is assigned to #4129?",
+      "expected": [
+        "issue-4129"
+      ],
+      "ids": [
+        "issue-4129",
+        "release-4129",
+        "report-4129"
+      ],
+      "latency_ms": 9.23,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "vector",
+      "question": "Who is assigned to #4129?",
+      "expected": [
+        "issue-4129"
+      ],
+      "ids": [
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4116",
+        "release-4126",
+        "release-4120",
+        "release-4110",
+        "release-4129",
+        "issue-4122",
+        "release-4104"
+      ],
+      "latency_ms": 12.49,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.0,
+      "complete5": 0,
+      "mrr10": 0
+    },
+    {
+      "category": "identifier",
+      "mode": "hybrid",
+      "question": "Who is assigned to #4129?",
+      "expected": [
+        "issue-4129"
+      ],
+      "ids": [
+        "release-4129",
+        "issue-4129",
+        "release-4128",
+        "report-4129",
+        "release-4125",
+        "release-4122",
+        "release-4116",
+        "release-4126",
+        "release-4120",
+        "release-4110"
+      ],
+      "latency_ms": 12.57,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "identifier",
+      "mode": "structured",
+      "question": "Who is assigned to #4129?",
+      "expected": [
+        "issue-4129"
+      ],
+      "ids": [
+        "issue-4129",
+        "release-4129",
+        "report-4129",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4116",
+        "release-4126",
+        "release-4120",
+        "release-4110"
+      ],
+      "latency_ms": 12.76,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "identifier",
+      "mode": "graph",
+      "question": "Who is assigned to #4129?",
+      "expected": [
+        "issue-4129"
+      ],
+      "ids": [
+        "issue-4129",
+        "release-4129",
+        "report-4129",
+        "release-4128",
+        "release-4125",
+        "release-4122",
+        "release-4116",
+        "release-4126",
+        "release-4120",
+        "release-4110"
+      ],
+      "latency_ms": 12.71,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "keyword",
+      "question": "What symptoms were reported by Redwood during the payment reconciliation?",
+      "expected": [
+        "report-4129"
+      ],
+      "ids": [
+        "noise-4129",
+        "issue-4105",
+        "issue-4111",
+        "issue-4117",
+        "issue-4123",
+        "issue-4129",
+        "report-4129",
+        "noise-4105",
+        "noise-4111",
+        "noise-4117"
+      ],
+      "latency_ms": 9.53,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 1.0,
+      "complete5": 0,
+      "mrr10": 0.14285714285714285
+    },
+    {
+      "category": "single",
+      "mode": "vector",
+      "question": "What symptoms were reported by Redwood during the payment reconciliation?",
+      "expected": [
+        "report-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "noise-4129",
+        "issue-4129",
+        "issue-4117",
+        "issue-4123",
+        "issue-4111",
+        "issue-4105",
+        "report-4117",
+        "release-4111",
+        "report-4123"
+      ],
+      "latency_ms": 12.98,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "single",
+      "mode": "hybrid",
+      "question": "What symptoms were reported by Redwood during the payment reconciliation?",
+      "expected": [
+        "report-4129"
+      ],
+      "ids": [
+        "noise-4129",
+        "report-4129",
+        "issue-4117",
+        "issue-4105",
+        "issue-4111",
+        "issue-4129",
+        "issue-4123",
+        "noise-4117",
+        "release-4111",
+        "noise-4105"
+      ],
+      "latency_ms": 13.37,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "structured",
+      "question": "What symptoms were reported by Redwood during the payment reconciliation?",
+      "expected": [
+        "report-4129"
+      ],
+      "ids": [
+        "noise-4129",
+        "report-4129",
+        "issue-4117",
+        "issue-4105",
+        "issue-4111",
+        "issue-4129",
+        "issue-4123",
+        "noise-4117",
+        "release-4111",
+        "noise-4105"
+      ],
+      "latency_ms": 13.77,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 0.5
+    },
+    {
+      "category": "single",
+      "mode": "graph",
+      "question": "What symptoms were reported by Redwood during the payment reconciliation?",
+      "expected": [
+        "report-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "noise-4129",
+        "issue-4129",
+        "release-4129",
+        "issue-4117",
+        "issue-4105",
+        "issue-4111",
+        "issue-4123",
+        "noise-4117",
+        "release-4111"
+      ],
+      "latency_ms": 13.53,
+      "recall5": 1.0,
+      "precision5": 0.2,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "keyword",
+      "question": "Which team owns the problem that Redwood reported?",
+      "expected": [
+        "report-4129",
+        "issue-4129"
+      ],
+      "ids": [
+        "noise-4129",
+        "report-4129",
+        "issue-4100",
+        "issue-4101",
+        "issue-4102",
+        "issue-4103",
+        "issue-4104",
+        "issue-4105",
+        "issue-4106",
+        "issue-4107"
+      ],
+      "latency_ms": 9.44,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "vector",
+      "question": "Which team owns the problem that Redwood reported?",
+      "expected": [
+        "report-4129",
+        "issue-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "noise-4129",
+        "report-4103",
+        "issue-4115",
+        "issue-4110",
+        "report-4108",
+        "issue-4122",
+        "issue-4127",
+        "issue-4109",
+        "issue-4121"
+      ],
+      "latency_ms": 12.84,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "owner",
+      "mode": "hybrid",
+      "question": "Which team owns the problem that Redwood reported?",
+      "expected": [
+        "report-4129",
+        "issue-4129"
+      ],
+      "ids": [
+        "noise-4129",
+        "report-4129",
+        "issue-4110",
+        "issue-4103",
+        "issue-4115",
+        "issue-4109",
+        "issue-4101",
+        "issue-4100",
+        "issue-4107",
+        "issue-4122"
+      ],
+      "latency_ms": 13.15,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "structured",
+      "question": "Which team owns the problem that Redwood reported?",
+      "expected": [
+        "report-4129",
+        "issue-4129"
+      ],
+      "ids": [
+        "noise-4129",
+        "report-4129",
+        "issue-4110",
+        "issue-4103",
+        "issue-4115",
+        "issue-4109",
+        "issue-4101",
+        "issue-4100",
+        "issue-4107",
+        "issue-4122"
+      ],
+      "latency_ms": 13.31,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "owner",
+      "mode": "graph",
+      "question": "Which team owns the problem that Redwood reported?",
+      "expected": [
+        "report-4129",
+        "issue-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "noise-4129",
+        "issue-4129",
+        "release-4129",
+        "issue-4110",
+        "issue-4103",
+        "issue-4115",
+        "issue-4109",
+        "issue-4101",
+        "issue-4100"
+      ],
+      "latency_ms": 13.41,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "keyword",
+      "question": "What workaround shipped for Redwood's payment reconciliation problem?",
+      "expected": [
+        "report-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "noise-4129",
+        "release-4105",
+        "release-4111",
+        "release-4117",
+        "release-4123",
+        "release-4129",
+        "issue-4105",
+        "issue-4111",
+        "issue-4117",
+        "issue-4123"
+      ],
+      "latency_ms": 9.52,
+      "recall5": 0.0,
+      "precision5": 0.0,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.16666666666666666
+    },
+    {
+      "category": "mitigation",
+      "mode": "vector",
+      "question": "What workaround shipped for Redwood's payment reconciliation problem?",
+      "expected": [
+        "report-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "noise-4129",
+        "issue-4117",
+        "issue-4129",
+        "issue-4111",
+        "issue-4105",
+        "issue-4123",
+        "release-4111",
+        "release-4117",
+        "report-4117"
+      ],
+      "latency_ms": 13.12,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "mitigation",
+      "mode": "hybrid",
+      "question": "What workaround shipped for Redwood's payment reconciliation problem?",
+      "expected": [
+        "report-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "noise-4129",
+        "report-4129",
+        "release-4111",
+        "issue-4117",
+        "release-4117",
+        "release-4105",
+        "issue-4111",
+        "issue-4105",
+        "issue-4129",
+        "issue-4123"
+      ],
+      "latency_ms": 13.33,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "structured",
+      "question": "What workaround shipped for Redwood's payment reconciliation problem?",
+      "expected": [
+        "report-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "noise-4129",
+        "report-4129",
+        "release-4111",
+        "issue-4117",
+        "release-4117",
+        "release-4105",
+        "issue-4111",
+        "issue-4105",
+        "issue-4129",
+        "issue-4123"
+      ],
+      "latency_ms": 14.39,
+      "recall5": 0.5,
+      "precision5": 0.2,
+      "recall10": 0.5,
+      "complete5": 0,
+      "mrr10": 0.5
+    },
+    {
+      "category": "mitigation",
+      "mode": "graph",
+      "question": "What workaround shipped for Redwood's payment reconciliation problem?",
+      "expected": [
+        "report-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "noise-4129",
+        "issue-4129",
+        "release-4129",
+        "release-4111",
+        "issue-4117",
+        "release-4117",
+        "release-4105",
+        "issue-4111",
+        "issue-4105"
+      ],
+      "latency_ms": 13.9,
+      "recall5": 1.0,
+      "precision5": 0.4,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "keyword",
+      "question": "Find the ticket, owner and mitigation for Redwood seeing stale results.",
+      "expected": [
+        "report-4129",
+        "issue-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "noise-4129",
+        "report-4107",
+        "report-4116",
+        "report-4117",
+        "release-4100",
+        "release-4101",
+        "release-4102",
+        "release-4103",
+        "release-4104"
+      ],
+      "latency_ms": 9.64,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "vector",
+      "question": "Find the ticket, owner and mitigation for Redwood seeing stale results.",
+      "expected": [
+        "report-4129",
+        "issue-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "report-4103",
+        "report-4116",
+        "report-4108",
+        "issue-4103",
+        "noise-4129",
+        "report-4117",
+        "issue-4115",
+        "report-4109",
+        "report-4115"
+      ],
+      "latency_ms": 13.6,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "hybrid",
+      "question": "Find the ticket, owner and mitigation for Redwood seeing stale results.",
+      "expected": [
+        "report-4129",
+        "issue-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "report-4116",
+        "noise-4129",
+        "report-4117",
+        "report-4107",
+        "report-4103",
+        "report-4108",
+        "issue-4103",
+        "release-4109",
+        "release-4104"
+      ],
+      "latency_ms": 13.92,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "structured",
+      "question": "Find the ticket, owner and mitigation for Redwood seeing stale results.",
+      "expected": [
+        "report-4129",
+        "issue-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "noise-4129",
+        "report-4116",
+        "report-4117",
+        "report-4107",
+        "report-4103",
+        "report-4108",
+        "issue-4103",
+        "release-4109",
+        "release-4104"
+      ],
+      "latency_ms": 14.32,
+      "recall5": 0.3333333333333333,
+      "precision5": 0.2,
+      "recall10": 0.3333333333333333,
+      "complete5": 0,
+      "mrr10": 1.0
+    },
+    {
+      "category": "cross_source",
+      "mode": "graph",
+      "question": "Find the ticket, owner and mitigation for Redwood seeing stale results.",
+      "expected": [
+        "report-4129",
+        "issue-4129",
+        "release-4129"
+      ],
+      "ids": [
+        "report-4129",
+        "noise-4129",
+        "issue-4129",
+        "release-4129",
+        "report-4116",
+        "report-4117",
+        "report-4107",
+        "report-4103",
+        "report-4108",
+        "issue-4103"
+      ],
+      "latency_ms": 14.26,
+      "recall5": 1.0,
+      "precision5": 0.6,
+      "recall10": 1.0,
+      "complete5": 1,
+      "mrr10": 1.0
+    }
+  ]
+}

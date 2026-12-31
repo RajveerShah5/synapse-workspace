@@ -1,0 +1,96 @@
+# Incremental ingestion
+
+The Slack and GitHub adapters consume local synthetic JSON Lines recordings. They model different event shapes and share one persistence path. The recordings carry fixture-specific subject lines, timestamps, explicit readers and stable case keys. They are deliberately smaller than live provider payloads.
+
+## What changes
+
+| Recording | Historical events | Later events |
+| --- | ---: | --- |
+| Northstar Slack | 7 | Create a duplicate report, edit the original, delete the duplicate and replace the Beacon message grants. |
+| Northstar GitHub | 3 | Edit issue 1842 and replace the grants on exports issue 908. |
+| Meridian Slack | 1 | No later events. Its message shares identifiers with a Northstar record to test isolation. |
+| Solstice Slack | 1 | Two dated decisions for the Aurora rollout in one release note. |
+| Solstice GitHub | 3 | An issue chain with two handoffs and a restricted dependency. |
+
+History lives in `datasets/sources/{organization}.{provider}.jsonl`. The optional `.changes.jsonl` suffix names the append-only updates. The bootstrap command consumes only history. The sync command consumes the concatenated stream. Readiness describes the last requested import. A ready status alone cannot establish upstream freshness.
+
+## Page consistency
+
+1. [Connectors](../backend/synapse/connectors) map Slack channel and message IDs or GitHub repository and issue numbers to a stable external identity. They check the expected organization and validate timestamped changes. Access operations require an explicit full reader list. An empty list revokes all access.
+2. [Sync](../backend/synapse/sync.py) scopes PostgreSQL to one organization and locks one source checkpoint. Concurrent importers of that feed wait and then read the committed offset. Other sources have separate locks.
+3. The adapter verifies the hash of previously consumed lines before reading the next page. Rewriting or truncating the consumed prefix fails the page. This check scans the small recordings. A production adapter would fetch outside the transaction and verify a provider continuation token under lock before applying the page.
+4. [Persistence](../backend/synapse/ingestion.py) checks each event receipt. Redelivering an identical event is harmless. Reusing its ID with different normalized content fails the page. A distinct event with unchanged text receives a receipt without a new revision. Older changes for a resource are rejected. Equal timestamps use recording order.
+5. Creation sets explicit grants. Edits append immutable content revisions while preserving the original occurrence time. Grant changes replace the complete set without rewriting content. Deletion removes grants and marks a tombstone. This version requires creation before deletion and does not support resurrection.
+6. Revisions, grants, tombstones, receipts and cursor movement share one commit per page. A caught page error rolls back the page savepoint and persists only a sanitized failure category and status. The command exits unsuccessfully after processing independent sources. A retry starts at the last committed page.
+
+When upgrading from the first milestone, initial creation events adopt existing resources with matching internal and external IDs. Adoption preserves local grants, versions and deletions. It does not reconcile divergent legacy content.
+
+## Availability and recovery
+
+The reader may access evidence only from ready sources. A partial or failed source still appears in the health view for viewers with a matching live grant, but its document contents are withheld. Other sources remain usable. The API process never receives the ingestion password in the supplied launch paths. The ingestion role cannot edit previous revisions, create users or change memberships. It is a trusted process that selects the tenant context and applies grants from trusted fixture metadata.
+
+An abrupt exit before commit leaves the *previous* checkpoint and status intact. That can be a previously ready snapshot. Upstream changes remain unknown until the next successful import. A recorded failure hides content, but a stopped importer cannot announce its own failure. Production use would need independent freshness limits and monitoring. Browsers cannot retract content that has already been delivered.
+
+Use `python3 scripts/local.py test` to reproduce interruption and recovery on fresh databases. The process-death test exits a child after an edit and its receipt, before commit. It checks the unchanged cursor and revision count before retrying. Other tests cover concurrent importers, replacement grants, duplicate deliveries, prefix changes, sanitized errors, legacy adoption and read isolation.
+
+## Boundaries
+
+One tenant has at most one connection per provider. Recorded source synchronization is manual. The browser polls the local read API only. Ingestion uses the pinned local embedding model. Recorded sources run offline. The separate GitHub lab supports explicit read-only imports. The terminal can poll the lab with a device grant. There is no unattended scheduler or webhook service. Workflow execution is a separate worker. The data layer retains historical content after a tombstone for this synthetic exercise. Retention and purge rules belong before a real deployment.
+
+## Private GitHub sandbox
+
+The optional [HTTP adapter](../backend/synapse/connectors/github.py) and [inventory reconciliation](../backend/synapse/github_sync.py) target a single **private, synthetic** repository. The default demo never contacts GitHub for evidence. The automated HTTP contract tests use a loopback server. The GitHub CLI path was also exercised against a private repository on GitHub with four fictional issues. The GitHub App device flow is still tested with simulated responses.
+
+### Native GitHub CLI lab
+
+This optional path uses a signed-in local GitHub CLI (`gh`). Its credential can have broader privileges than this test needs. The [fixture adapter](../backend/synapse/connectors/github_cli.py) only invokes fixed GET requests for repository metadata and issue pages on GitHub. It passes the numeric repository ID, a sanitized environment and no token. The operator's login stays in the CLI. The adapter replaces issue authors with “Fixture author” before ingestion. Repository names and source URLs still contain the repository owner. Keep lab screenshots and local database files private.
+
+Use a dedicated, private, user-owned repository named `synapse-fixture-lab` with description `Synapse synthetic connector test. Fictional issues only.` and Issues enabled. Use only unassigned synthetic issues ending with `Synthetic test fixture.` on the final line. A pull request, an assignment, a missing marker or changed repository metadata that fails validation withholds the snapshot. A marker alone cannot guarantee that the text is synthetic.
+
+After native setup, replace OWNER and 12345 with the repository owner and immutable numeric ID. The first command pins the lab on success. The second refreshes the stored binding.
+
+```sh
+python3 scripts/local.py github --fixture-cli --synthetic-repo OWNER/synapse-fixture-lab --repo-id 12345
+python3 scripts/local.py github --fixture-cli
+```
+
+On macOS the dedicated launcher performs one refresh. A snapshot expires after 15 minutes. The explicit `--watch` option refreshes every five minutes while the command runs. The API and normal launcher never start this polling automatically.
+
+The live Juniper test imported four issues, changed and closed issue #3 in the test repository, imported a single edit and then imported zero changes on replay. The database contained four records and five revisions. The fixture chain is #1 → #2 → #3. Issue #4 records two dated rollout choices and refers to #1. With the same Juniper fixture, local Ollama and native server running, use `uv run --with playwright==1.58.0 python scripts/check_github_lab.py` to check exact citation spans, the next open dependency, the latest rollout decision and a direct ownership question. This opt-in test checks the last successful import. It never writes to GitHub.
+
+### GitHub App device sign-in
+
+Use a dedicated GitHub App installed only on an approved private repository of synthetic issues. Configure read-only Issues and repository metadata, enable the [device flow](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app#using-the-device-flow) and use [expiring user access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/refreshing-user-access-tokens). Run this from an interactive terminal after native setup, replacing the three placeholders.
+
+```sh
+python3 scripts/local.py github --synthetic-repo OWNER/REPO --repo-id 12345 --oauth-client-id YOUR_APP_CLIENT_ID --watch
+```
+
+Follow the terminal prompt on GitHub. Only enter a device code you requested. The [device client](../backend/synapse/connectors/oauth.py) accepts the fixed GitHub verification URL, respects the polling interval and backs off on throttling. It requires a refresh token and rotates the pair in process memory. Synapse stores neither token in PostgreSQL. Closing the importer drops its copy. Revocation at the provider is separate.
+
+Omit `--watch` for one inventory. Watch mode pauses five minutes after each successful import and exits on failure. A failure during an inventory withholds lab evidence. A stopped process or an initial authorization failure leaves a prior ready snapshot subject to its 15-minute freshness limit. Restarting device mode requires signing in again. The authorization, rotation and failure tests use simulated responses. This is a read-only importer credential, separate from browser sign-in.
+
+### Alternative single-use import
+
+For an approved synthetic repository, supply a dedicated read-only token in the environment of the single import command. Use repository metadata and issue read access only. Keep the token out of shell history, command arguments, files in source control and server configuration. The provider contract is documented in [Get a repository](https://docs.github.com/en/rest/repos/repos#get-a-repository), [List repository issues](https://docs.github.com/en/rest/issues/issues#list-repository-issues) and [REST pagination](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api).
+
+For example, after native setup, use this in zsh with your sandbox name and numeric repository ID substituted.
+
+```sh
+read -rs 'lab_token?Read-only synthetic sandbox token: '
+SYNAPSE_LAB_TOKEN="$lab_token" python3 scripts/local.py github --synthetic-repo OWNER/REPO --repo-id 12345
+unset lab_token
+```
+
+### Inventory and access
+
+Open the workspace with the generated `.local/github-lab_reviewer.key` in a separate profile. The lab is isolated from Northstar, Meridian and Solstice. The adapter does not infer a real organization's membership or issue permissions. Every lab issue is granted to the single synthetic reviewer. No actions can target GitHub.
+
+1. The importer publishes a pending attempt before network I/O. It verifies the private repository name, immutable ID and issue availability at the beginning and end. The first successful import pins the connection. The direct HTTP adapter uses a fixed HTTPS host and rejects redirects. In CLI mode gh handles HTTPS. Both modes construct page requests locally and ignore provider-supplied link targets.
+2. The inventory requests open and closed issues and skips pull requests. It accepts up to ten pages of 100 entries each, including pull requests, with a size cap per response. The direct HTTP adapter retries transient gateway errors twice. Access failures, rate limits and bad payloads withhold the source. Retry manually when the provider permits.
+3. One transaction reconciles the complete inventory. A superseded attempt cannot publish over a newer one. Changed bodies, titles, status and assignee metadata produce revisions. Replaying identical content is a no-op. A missing issue loses its grant. If it returns with the same identity, its grant can be restored. No partial inventory is served.
+4. A failed, incomplete or more than 15-minute-old snapshot is unavailable for retrieval. Run the command again to refresh it. This limit still leaves a potential delay between upstream access loss and local expiry. Pagination is not a transactional provider snapshot. Duplicate IDs and moving repository identities abort imports, but a change during page traversal can still temporarily omit an issue. The importer excludes comments, attachments and pull request content.
+
+## Personal source controls
+
+The Integrations page reads source health, timestamps and member-visible record counts. An exclusion is a persistent personal filter on resource versions. It leaves upstream access, import checkpoints and other members untouched. The API cannot change another member's settings. The workflow worker checks the same visibility before dispatch. A transaction-level advisory lock orders scope changes against dispatch for that member. An already completed post cannot be recalled. Excluding a source can make an approved job stale. Re-enabling the provider never grants access beyond the source's own permissions.

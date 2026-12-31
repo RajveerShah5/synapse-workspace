@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.local/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+.DS_Store
+
+# Local membership credentials and pending rotations
+*.key
+*.pending

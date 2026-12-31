@@ -1,0 +1,60 @@
+# Investigations, project reviews and operations
+
+## Trace the Aurora launch
+
+With Synapse running, sign in as Solstice's Riley using the [native or Docker instructions](../README.md#try-the-aurora-launch-investigation). The [source recordings](../datasets/sources) contain three GitHub issues and one Slack decision log.
+
+| Try this in Investigate | What to check |
+| --- | --- |
+| What is blocking Aurora? | The planner finds one starting issue, #451. Rollout depends on migration verification in #452, which depends on the recovery drill in #453. |
+| What blocks #451 and what was decided? | Expand the trace and open the citations. The current release decision requires a verified restore and a rollout in one region. |
+| Select **Follow up on #451** and ask “Who owned it on March 19?” | Platform owned the rollout after the March 10 transfer from Research. Delivery took over on April 2. |
+| What was decided for Aurora on March 20? | Start a new question without a follow-up selection. The March 17 decision to release to all pilot accounts applied until April 3. |
+| Compare owner and status of #451 and #452 | Check the two sets of claims independently. |
+| Ask “What blocks #451?” in Sam's separate session | Sam can read the reference in #452. The answer cannot verify #453 or cite its private contents. |
+
+![Dependency investigation with source citations and the plan trace](screens/plan.png)
+
+The [planner](../backend/synapse/planner.py) uses deterministic routing by default, a breadth-first queue and a six-issue budget. It can use a named project, an explicit ticket or a revalidated prior issue. It warns on ambiguous lookups, cycles along the current path and exhausted budgets. Decisions come from up to 20 ranked records. The planner has no write tools. A separate reviewed workflow handles the [Acme escalation](execution.md). Local model selection is optional for ordinary passage retrieval.
+
+The [extractor](../backend/synapse/knowledge.py) recognizes explicit project and dependency lines, dated decision entries and ownership transfers. Start dates are inclusive and end dates exclusive. A later decision supersedes an earlier entry in the same source. Other sources can disagree. Historical answers reconstruct what the **currently visible revision says** about a date. They cannot reconstruct the user's access or knowledge at that past instant. References and titles inferred from arbitrary prose can be missed.
+
+## Optional local planning
+
+Select **Plan with local Ollama** in Investigate or send `plan_with_model: true` to `POST /api/investigate`. The [router](../backend/synapse/planning.py) sends only the question to the local model. Its output must contain exactly two Boolean fields, `dependencies` and `decisions`. The model cannot choose identifiers or create new tools. The server combines these suggestions with explicit requests, checks the session again after inference and resolves evidence under the viewer's permissions. A malformed plan or unavailable model falls back to the built-in rules. Some short ownership and status questions bypass model routing entirely.
+
+The model can misclassify a question. Inspect the trace for the selected checks, latency and token counts. The separate passage selection option uses authorized excerpts only for ordinary retrieval. The dependency walk adapts to returned records and can recommend checking an open prerequisite whose own prerequisites are closed. Unresolved evidence or conflicting claims suppress that recommendation. The result does not authorize a rollout.
+
+## Private review workflows
+
+[Overview](http://127.0.0.1:8010/#overview) groups authorized records by the synthetic case label. Alerts and reviews are computed from visible revisions. There is no external notification delivery.
+
+- **Alerts** flags blocked work, unassigned issues, conflicting claims within a record, uncertain causes and ownership changes. Acknowledge a specific revision, reopen it or mute a rule. The navigation badge shows pending alerts. The visible app refreshes periodically and on return.
+- **Project status** shows the evidence behind blocked counts, ownership and current decisions. Approve a private snapshot or withdraw approval. The server fingerprints the summary and its ordered evidence, including revision IDs. A changed snapshot has no matching approval unless that exact snapshot was previously approved.
+- **Onboarding** saves personal reading progress per source revision. A revised item needs review again.
+
+The [overview API](../backend/synapse/overview.py) rebuilds allowed controls before accepting a change. PostgreSQL filters the append-only event history by organization and member. A stale conflicting edit returns HTTP 409. Reload to inspect the current evidence. Retrying the same saved state is idempotent.
+
+## Operating checks
+
+Open **Integrations** to inspect execution health. The authenticated `GET /api/operations` endpoint exposes a shared worker heartbeat and personal counts of pending, overdue, completed and failed or stale workflows. Workers normally update the timestamp every five seconds. A gap of 30 seconds marks the worker offline. A heartbeat alone cannot prove a particular job succeeded. Check workflow history and receipts. If offline, inspect the launcher output and restart the stopped worker with `python3 scripts/local.py worker` when running the components separately.
+
+The API returns `X-Request-ID` and logs the matched route template, elapsed milliseconds, status and request ID. Investigation telemetry uses counts and timings. POST requests require a declared size of at most 64 KiB. Investigations recheck the session and evidence after the potentially slow model call. The [GitHub importer](ingestion.md#github-app-device-sign-in) runs separately and has no permission to post comments.
+
+Run `python3 scripts/local.py test` for the [restore drill](../backend/tests/test_workflows.py) and [session tests](../backend/tests/test_sessions.py). The drill interrupts the workflow after a synthetic receipt exists but before final acknowledgement. It dumps an isolated database, excluding session, key and heartbeat data, restores into a new database, resets liveness and expires the lease. The worker must recover the original receipt, finish the run and leave exactly one sandbox comment. The test also checks restricted search after restore. It uses the existing cluster roles. Production backups, off-site recovery, external destination guarantees and recovery time targets remain untested.
+
+## Indexed reads under load
+
+Run `python3 scripts/local.py scale` after [native setup](../README.md#native-development). The [harness](../backend/synapse/scale.py) creates a temporary PostgreSQL database, loads 100,000 generated records, tests eight concurrent authenticated clients, drops the database and replaces the [latest result](../evaluations/scale-100000.json). The short CI run uses 2,000 records, 48 requests and four clients.
+
+Each full run checks 480 requests across two disjoint sets of grants. Each route receives 80 allowed and 80 denied lookups. The harness verifies the expected record IDs or absence of results. A denied detail lookup must return 404. The table shows 95th-percentile latency in milliseconds and overall throughput for local runs.
+
+| Run | Record detail | Catalog query | Issue investigation | Requests/s |
+| --- | ---: | ---: | ---: | ---: |
+| [Before indexing](../evaluations/scale-before-indexes.json) | 80.51 | 2445.01 | 211.56 | 10.26 |
+| [After indexing](../evaluations/scale-after-indexes.json) | 74.79 | 115.39 | 124.77 | 130.29 |
+| [Repeat with session recheck](../evaluations/scale-100000.json) | 75.17 | 111.09 | 111.50 | 141.12 |
+
+The original catalog query scanned many records under row-level security. [Migration 0013](../backend/migrations/versions/0013_catalog.py) indexes issue numbers and stores searchable terms per revision. The catalog narrows candidates by one long term, verifies the whole query against the newest visible revision and returns at most 20 matches. This costs additional storage and ingestion work. The permission check still applies to every term.
+
+These measurements use FastAPI TestClient and PostgreSQL, unique search terms and direct issue questions. They exclude network, browser rendering, embedding generation and language model inference. The full evidence list, overview, graph ranking and semantic search still target small workspaces. Common terms, many revisions and production traffic need separate tests. See [retrieval evaluation](evaluation.md) for the independent ranking comparison.
