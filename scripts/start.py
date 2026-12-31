@@ -52,7 +52,7 @@ def main():
     )
     if args.github_lab:
         print(
-            "Refreshing the private GitHub fixture using the signed-in GitHub CLI…",
+            "Refreshing the pinned GitHub fixture using the signed-in GitHub CLI…",
             flush=True,
         )
         if subprocess.call(

@@ -100,3 +100,53 @@ def test_fixture_only(monkeypatch, mutation):
     monkeypatch.setattr("synapse.connectors.github_cli.read_page", read)
     with pytest.raises(ValueError):
         FixtureCLI(REPO, 88).inventory()
+
+
+def test_public_fixture_uses_only_verified_owner_issues(monkeypatch):
+    from synapse.connectors.github import Repository
+
+    meta = {
+        "id": 88,
+        "description": DESCRIPTION,
+        "private": False,
+        "visibility": "public",
+        "owner": {"type": "User", "login": "fake", "id": 15},
+        "full_name": REPO,
+        "has_issues": True,
+    }
+    issue = {
+        "id": 321,
+        "repository_url": "https://api.github.com/repos/" + REPO,
+        "number": 1,
+        "created_at": "2026-03-19T12:00:00Z",
+        "updated_at": "2026-03-19T12:00:00Z",
+        "user": {"login": "fake", "id": 15},
+        "author_association": "OWNER",
+        "title": "Synthetic",
+        "body": MARKER,
+        "state": "open",
+        "assignees": [],
+    }
+
+    def read(_id, suffix):
+        if not suffix:
+            return meta, ""
+        return [
+            {**issue, "user": {"login": "fake", "id": 16}},
+            {**issue, "author_association": "NONE"},
+            {**issue, "pull_request": {}},
+            {**issue, "user": None},
+            {**issue},
+        ], ""
+
+    monkeypatch.setattr("synapse.connectors.github_cli.read_page", read)
+    found = FixtureCLI(REPO, 88).inventory()
+    assert list(found) == [1] and found[1].content().author == "Fixture author"
+    with pytest.raises(ValueError):
+        Repository(REPO, 88)._check_visibility(meta)
+    issue["body"] = "missing marker"
+    with pytest.raises(ValueError):
+        FixtureCLI(REPO, 88).inventory()
+    meta["owner"]["login"] = "other"
+    with pytest.raises(ValueError):
+        FixtureCLI(REPO, 88)._check_visibility(meta)

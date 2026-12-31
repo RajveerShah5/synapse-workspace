@@ -30,7 +30,7 @@ Open [Overview](http://127.0.0.1:8010/#overview) with `.local/solstice_riley.key
 
 ### Live GitHub lab
 
-A separate native test connects to one private repository containing only fictional issues. See [GitHub lab setup](docs/ingestion.md#native-github-cli-lab). After the first successful CLI import, double-click [Synapse GitHub.command](Synapse%20GitHub.command) to refresh that repository and open Synapse. Use `.local/github-lab_reviewer.key` in a private window. The ordinary launcher remains offline.
+A separate native test connects to a dedicated repository of fictional, owner-authored issues. See [GitHub lab setup](docs/ingestion.md#native-github-cli-lab). After the first successful CLI import, double-click [Synapse GitHub.command](Synapse%20GitHub.command) to refresh that repository and open Synapse. Use `.local/github-lab_reviewer.key` in a private window. The ordinary launcher remains offline.
 
 With Ollama running, open **AI options** and check **Plan with local Ollama** and ask “Is Juniper ready to ship? What must happen first and what rollout policy did we choose?” The tested Juniper scenario traces a release through migration checks to a completed restore. A dated decision calls for a one-site pilot. [Planning limits](docs/operations.md#optional-local-planning)
 
@@ -46,7 +46,7 @@ docker compose run --rm bootstrap python -m synapse.sync
 
 For Docker, paste the value of `SYNAPSE_KEY_NORTHSTAR_MAYA` from the generated `.env` file into the access key field. Native and Docker keys are separate. Open [Synapse](http://127.0.0.1:8010), [workflows](http://127.0.0.1:8010/#workflows) or the [API reference](http://127.0.0.1:8010/docs). Stop with `docker compose down`. Set `SYNAPSE_PORT` if 8010 is occupied.
 
-**Use only synthetic data on loopback.** Each browser session is bound to a member. Reviewed workflow writes stay in the local PostgreSQL sandbox. Slack and GitHub recordings work offline after setup. The [optional GitHub reader](docs/ingestion.md#private-github-sandbox) is disabled until explicitly invoked. No external account or subscription is required for the demo. For Aurora in Docker, use the generated `SYNAPSE_KEY_SOLSTICE_RILEY` instead.
+**Use only synthetic data on loopback.** Each browser session is bound to a member. Reviewed workflow writes stay in the local PostgreSQL sandbox. Slack and GitHub recordings work offline after setup. The [optional GitHub reader](docs/ingestion.md#github-sandbox) is disabled until explicitly invoked. No external account or subscription is required for the demo. For Aurora in Docker, use the generated `SYNAPSE_KEY_SOLSTICE_RILEY` instead.
 
 ### Five-minute walkthrough
 

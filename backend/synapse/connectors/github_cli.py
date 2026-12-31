@@ -80,8 +80,24 @@ def read_page(repo_id: int, suffix: str):
 class FixtureCLI(Repository):
     def __init__(self, repo: str, repo_id: int):
         super().__init__(repo, repo_id)
+        self._public_owner = None
         if not self.repo.endswith("/synapse-fixture-lab"):
             raise ValueError("Use the dedicated synapse-fixture-lab repository")
+
+    def _check_visibility(self, meta):
+        if meta["private"] is True:
+            self._public_owner = None
+            return
+        owner = meta["owner"]
+        if (
+            meta["private"] is not False
+            or meta.get("visibility") != "public"
+            or type(owner.get("id")) is not int
+            or owner["id"] <= 0
+            or owner.get("login", "").lower() != self.repo.split("/")[0]
+        ):
+            raise ValueError("Unexpected public fixture owner")
+        self._public_owner = owner["id"]
 
     def _get(self, suffix):
         data, link = read_page(self.repo_id, suffix)
@@ -94,6 +110,15 @@ class FixtureCLI(Repository):
         else:
             if not isinstance(data, list):
                 raise ValueError("Invalid fixture page")
+            if self._public_owner is not None:
+                # Never ingest public submissions, even if they copy the marker.
+                data = [
+                    row
+                    for row in data
+                    if "pull_request" not in row
+                    and row.get("author_association") == "OWNER"
+                    and (row.get("user") or {}).get("id") == self._public_owner
+                ]
             for row in data:
                 if (
                     "pull_request" in row

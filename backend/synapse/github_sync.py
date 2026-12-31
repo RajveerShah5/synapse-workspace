@@ -1,4 +1,4 @@
-"""Poll a private synthetic sandbox with a dedicated read-only GitHub credential."""
+"""Poll a pinned synthetic sandbox with a dedicated read-only GitHub credential."""
 
 import argparse
 import json
@@ -176,7 +176,7 @@ def main():
     credentials.add_argument(
         "--fixture-cli",
         action="store_true",
-        help="Use the signed-in GitHub CLI for the private synapse-fixture-lab only",
+        help="Use the signed-in GitHub CLI for the dedicated synapse-fixture-lab only",
     )
     credentials.add_argument(
         "--oauth-client-id",

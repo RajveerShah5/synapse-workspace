@@ -62,15 +62,19 @@ class Repository:
     def _get(self, suffix):
         raise NotImplementedError
 
+    def _check_visibility(self, meta):
+        if meta["private"] is not True:
+            raise ValueError("Expected a private repository")
+
     def _check(self):
         meta, _ = self._get("")
         if (
             meta["id"] != self.repo_id
             or meta["full_name"].lower() != self.repo
-            or meta["private"] is not True
             or meta["has_issues"] is not True
         ):
             raise ValueError("Unexpected repository")
+        self._check_visibility(meta)
 
     def inventory(self):
         self._check()
