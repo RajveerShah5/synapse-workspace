@@ -13,7 +13,8 @@ from pathlib import Path
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from synapse.connectors.online import drive, drive_document, slack
+from synapse.connectors.online import drive_document
+from synapse.connectors.pinned import READERS
 from synapse.connectors.types import Change
 from synapse.db import ingest_database
 from synapse.ingestion import apply_change
@@ -86,9 +87,7 @@ def reconcile(conn, provider, attempt, documents):
 
 
 def refresh(engine, provider, binding, fetch):
-    if provider not in ("slack", "drive") or not re.fullmatch(
-        r"[A-Za-z0-9_-]{6,200}", binding
-    ):
+    if provider not in READERS or not re.fullmatch(r"[A-Za-z0-9_-]{6,200}", binding):
         raise ValueError("Check the source ID")
     params = {"provider": provider, "binding": binding}
 
@@ -155,7 +154,7 @@ def refresh(engine, provider, binding, fetch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", choices=["drive", "slack"])
+    parser.add_argument("source", choices=sorted(READERS))
     parser.add_argument("--source-id", required=True)
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--watch", action="store_true")
@@ -180,7 +179,7 @@ def main():
                 raise ValueError("Oversized capture")
             data = json.loads(args.snapshot.read_bytes())
             return drive_document(args.source_id, data, data["content"])
-        return (drive if args.source == "drive" else slack)(
+        return READERS[args.source](
             args.source_id, os.environ.get("SYNAPSE_SOURCE_TOKEN", "")
         )
 

@@ -1,4 +1,4 @@
-"""Read one pinned private synthetic Drive file or Slack channel. No write methods."""
+"""Fixed-host transport and private Drive and Slack readers. No write methods."""
 
 import json
 import re
@@ -20,13 +20,23 @@ class Document:
 
 
 def request(provider, path, token, *, raw=False):
-    host = {"drive": "www.googleapis.com", "slack": "slack.com"}[provider]
+    host = {
+        "drive": "www.googleapis.com",
+        "slack": "slack.com",
+        "notion": "api.notion.com",
+        "jira": "api.atlassian.com",
+        "gmail": "gmail.googleapis.com",
+        "calendar": "www.googleapis.com",
+    }[provider]
+    headers = {"Authorization": "Bearer " + token}
+    if provider == "notion":
+        headers["Notion-Version"] = "2026-12-01"
     if not token or not re.fullmatch(r"[A-Za-z0-9_.~-]{8,4096}", token):
         raise ValueError("Missing credential")
     for attempt in range(3):
         client = HTTPSConnection(host, timeout=12)
         try:
-            client.request("GET", path, headers={"Authorization": "Bearer " + token})
+            client.request("GET", path, headers=headers)
             response = client.getresponse()
             if response.status in (429, 502, 503, 504) and attempt < 2:
                 delay = int(response.getheader("Retry-After", str(2**attempt)))

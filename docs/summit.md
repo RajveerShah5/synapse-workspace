@@ -28,10 +28,10 @@ Ratings are a private review queue. Review the evidence before turning a failure
 | Slack | Synthetic message history and changes, private-channel reader and signed event listener tested with simulated requests | A live Slack app and delivery endpoint remain unverified |
 | GitHub | Recorded fixtures plus a private repository read through the signed-in CLI | GitHub App device sign-in uses simulated grants in tests |
 | Drive | A private text file was uploaded, retrieved through the connected Drive tool, then ingested as a snapshot in Connector Lab | The standalone bearer-token reader has simulated HTTP tests |
-| Gmail | Synthetic text-only message payload with a base64url body and subject | No attachments, multipart mail or mailbox access |
-| Calendar | Synthetic timed event and meeting description | No recurring event expansion or calendar access |
-| Jira | Synthetic issue key, status and paragraph description | No live site access |
-| Notion | Synthetic page title and plain paragraphs | No live workspace or nested blocks |
+| Gmail | Single-draft reader with a synthetic base64url body and subject | No attachments, multipart mail or mailbox access |
+| Calendar | Private single-event reader with simulated responses | No recurring event expansion or calendar access |
+| Jira | Single-issue reader for a synthetic project with status and paragraph descriptions | No live site access |
+| Notion | Pinned page reader with simulated block pagination and revision checks | No live workspace or nested blocks |
 | Ledger | Synthetic monthly amounts | No real financial database connection |
 
-Summit always uses recordings. Its accounts and source identifiers are independent of the private connector labs. The [snapshot adapters](../backend/synapse/connectors/workspace.py) accept a trusted envelope containing the local organization, provider, event, timestamp, action and explicit creation grants. They reuse the page checkpoint, deduplication, versioning and exclusion logic described in [ingestion](ingestion.md).
+See [pinned reader setup](ingestion.md#testing-the-other-pinned-readers) for the isolated lab. Summit always uses recordings. Its accounts and source identifiers are independent of the private connector labs. The [snapshot adapters](../backend/synapse/connectors/workspace.py) accept a trusted envelope containing the local organization, provider, event, timestamp, action and explicit creation grants. They reuse the page checkpoint, deduplication, versioning and exclusion logic described in [ingestion](ingestion.md).
