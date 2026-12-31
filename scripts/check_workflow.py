@@ -25,6 +25,8 @@ with sync_playwright() as runtime:
     expect(page.get_by_text("Tracker receipt", exact=False)).to_be_visible()
     page.screenshot(path=".local/complete.png")
     page.set_viewport_size({"width": 390, "height": 844})
+    expect(page.get_by_label("Select workflow")).to_be_visible()
+    expect(page.locator(".review .badge")).to_be_in_viewport()
     page.locator("header .mobile").click()
     page.locator("nav").get_by_text("Investigate", exact=True).click()
     expect(page.get_by_text("Current team")).to_be_visible()

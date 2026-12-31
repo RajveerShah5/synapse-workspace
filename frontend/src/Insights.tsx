@@ -82,8 +82,10 @@ export function Questions({
   topic,
   sources,
   restore,
+  children,
   busy,
 }: {
+  children: React.ReactNode;
   question: string;
   topic?: string;
   sources: Evidence[];
@@ -153,6 +155,7 @@ export function Questions({
             {saved ? "Saved privately" : "Save question"}
           </button>
         )}
+        {children}
       </div>
       {opened && (
         <div className="q-list">

@@ -120,7 +120,10 @@ function Review({ run, refresh }: { run: Run; refresh: () => void }) {
       {run.reason && <p>{run.reason}</p>}
       {run.receipt && <p className="mono">Tracker receipt · {run.receipt}</p>}
       <section>
-        <h3>Execution history · {run.attempts} attempts</h3>
+        <h3>
+          Execution history · {run.attempts}{" "}
+          {run.attempts === 1 ? "attempt" : "attempts"}
+        </h3>
         {run.history.map((h, i) => (
           <div className="history" key={i}>
             <strong>{h.action}</strong>
@@ -176,7 +179,20 @@ export function Workflows({ initial }: { initial: string }) {
       )}
       {current && (
         <div className="jobs">
-          <div>
+          <select
+            className="job-picker"
+            aria-label="Select workflow"
+            value={current.id}
+            onChange={(event) => setSelected(event.target.value)}
+          >
+            {runs?.map((run) => (
+              <option key={run.id} value={run.id}>
+                {status[run.state]} ·{" "}
+                {new Date(run.created_at).toLocaleString()}
+              </option>
+            ))}
+          </select>
+          <div className="job-list">
             {runs?.map((r) => (
               <button
                 className="job"

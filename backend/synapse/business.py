@@ -8,7 +8,13 @@ from sqlalchemy import text
 
 from synapse.knowledge import active
 
-REVENUE = re.compile(r"\b(revenue|sales decline|monthly receipts)\b", re.IGNORECASE)
+LOSS = re.compile(
+    r"\b(money (?:did we lose|lost)|lost money|financial losses?|profit|net loss)\b",
+    re.IGNORECASE,
+)
+REVENUE = re.compile(
+    r"\b(revenue|sales decline|monthly receipts)\b|" + LOSS.pattern, re.IGNORECASE
+)
 IMPACT = re.compile(
     r"\b(impact|affected|stakeholders?|downstream effects?|what changes if)\b",
     re.IGNORECASE,
@@ -143,6 +149,10 @@ def business(conn, viewer, question):
             sources.append(row)
     if revenue:
         totals = compare(amounts)
+        if LOSS.search(question):
+            warnings.append(
+                "Profit or loss is unknown. Revenue alone cannot establish it without costs."
+            )
         steps.append(
             "Compared the two latest unambiguous ledger periods with integer arithmetic"
         )
@@ -152,7 +162,7 @@ def business(conn, viewer, question):
             )
         else:
             warnings.append(
-                "The totals establish a change. The other records cannot establish how much any event contributed."
+                "The records cannot establish how much any event contributed to the revenue figures."
             )
     if len(decisions) > 1:
         warnings.append(

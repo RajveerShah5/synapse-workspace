@@ -83,6 +83,27 @@ def test_project_boundaries(monkeypatch):
             )
 
 
+def test_project_questions_in_plain_language(monkeypatch):
+    with member(monkeypatch) as lee:
+        review = investigate(lee, "What should we do about Atlas?")
+        assert review["analysis"]["decisions"] == 2
+        assert "conflicting" in review["recommendation"]
+        excerpts = investigate(lee, "Tell me about Atlas")
+        assert excerpts["findings"]
+        assert all(
+            not f["text"].startswith(("Project:", "Customer:", "Meeting:"))
+            for f in excerpts["findings"]
+        )
+        assert "Pause renewals" not in str(excerpts["findings"])
+        question = "How much money did we lose on Atlas in April?"
+        result = investigate(lee, question)
+        assert "Profit or loss is unknown" in str(result["uncertainty"])
+        assert result["analysis"]["totals"]["change"] == -24000
+    with member(monkeypatch, "kai") as kai:
+        limited = investigate(kai, question)
+        assert limited["analysis"]["totals"] is None and "120000" not in str(limited)
+
+
 def test_ambiguous_ledger():
     assert compare({"2026-01": {1, 2}, "2026-02": {3}}) is None
     assert compare({"2026-01": {0}, "2026-02": {3}})["percent"] is None

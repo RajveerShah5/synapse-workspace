@@ -75,3 +75,15 @@ main.signin {
   margin-top: 5px;
   color: var(--blue);
 }
+
+.key-help {
+  margin-top: 18px;
+  color: #505978;
+  font-size: 13px;
+}
+.key-help summary {
+  text-align: center;
+}
+.key-help p {
+  margin: 10px 0 0;
+}

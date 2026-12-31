@@ -74,6 +74,18 @@ export function SignIn() {
             }}
           />
         </label>
+        <details className="key-help">
+          <summary>Where do I find my key?</summary>
+          <p>
+            On Mac, choose the file option above, press ⌘⇧G and paste the path
+            from the Synapse launcher. The key files are in the project’s hidden{" "}
+            <code>.local</code> folder.
+          </p>
+          <p>
+            For Docker, use your member’s key from the generated{" "}
+            <code>.env</code> file. Keep your key private.
+          </p>
+        </details>
       </form>
     </main>
   );

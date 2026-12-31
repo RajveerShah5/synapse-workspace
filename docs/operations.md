@@ -6,6 +6,7 @@ With Synapse running, sign in as Solstice's Riley using the [native or Docker in
 
 | Try this in Investigate | What to check |
 | --- | --- |
+| Can we ship Aurora? | The planner checks the release decision and blocking issues together. Switch to Knowledge and back to keep the investigation open. Reloading or changing the available evidence resets it. |
 | What is blocking Aurora? | The planner finds one starting issue, #451. Rollout depends on migration verification in #452, which depends on the recovery drill in #453. |
 | What blocks #451 and what was decided? | Expand the trace and open the citations. The current release decision requires a verified restore and a rollout in one region. |
 | Select **Follow up on #451** and ask “Who owned it on March 19?” | Platform owned the rollout after the March 10 transfer from Research. Delivery took over on April 2. |
@@ -21,7 +22,7 @@ The [extractor](../backend/synapse/knowledge.py) recognizes explicit project and
 
 ## Optional local planning
 
-Select **Plan with local Ollama** in Investigate or send `plan_with_model: true` to `POST /api/investigate`. The [router](../backend/synapse/planning.py) sends only the question to the local model. Its output must contain exactly two Boolean fields, `dependencies` and `decisions`. The model cannot choose identifiers or create new tools. The server combines these suggestions with explicit requests, checks the session again after inference and resolves evidence under the viewer's permissions. A malformed plan or unavailable model falls back to the built-in rules. When a speculative plan finds no records, the planner can retry once using scoped retrieval without draft privileges. An explicit decision query still abstains on missing evidence. Some short ownership and status questions bypass model routing entirely.
+In Investigate, open **Local AI** and select **Plan with local Ollama** or send `plan_with_model: true` to `POST /api/investigate`. The [router](../backend/synapse/planning.py) sends only the question to the local model. Its output must contain exactly two Boolean fields, `dependencies` and `decisions`. The model cannot choose identifiers or create new tools. The server combines these suggestions with explicit requests, checks the session again after inference and resolves evidence under the viewer's permissions. A malformed plan or unavailable model falls back to the built-in rules. When a speculative plan finds no records, the planner can retry once using scoped retrieval without draft privileges. An explicit decision query still abstains on missing evidence. Some short ownership and status questions bypass model routing entirely.
 
 The model can misclassify a question. Inspect the trace for the selected checks, latency and token counts. The separate passage selection option uses authorized excerpts only for ordinary retrieval. The dependency walk adapts to returned records and can recommend checking an open prerequisite whose own prerequisites are closed. Unresolved evidence or conflicting claims suppress that recommendation. The result does not authorize a rollout.
 

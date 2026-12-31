@@ -15,7 +15,13 @@ from synapse.retrieval import rank
 
 ISSUE = re.compile(r"(?:#|issue\s+)(\d{1,12})\b", re.IGNORECASE)
 DEPENDENCY = re.compile(
-    r"\b(block\w*|depends?|dependencies|dependency|downstream|upstream|delayed?)\b",
+    r"\b(block\w*|depends?|dependencies|dependency|downstream|upstream|delayed?|"
+    r"holding (?:us|it|things) up|held up)\b",
+    re.IGNORECASE,
+)
+READINESS = re.compile(
+    r"\b(?:(?:can we|should we|ready to) (?:ship|launch|release|roll out|deploy)"
+    r"|ready for (?:launch|release|rollout|deployment))\b",
     re.IGNORECASE,
 )
 DECISION = re.compile(r"\b(decided|decisions?|superseded|agreed)\b", re.IGNORECASE)
@@ -110,12 +116,21 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
     numbers = list(dict.fromkeys(ISSUE.findall(question)))
     if is_project_review(question, context):
         return business(conn, viewer, question)
+    if (
+        not context
+        and not numbers
+        and re.search(r"\bwhat should we do about\b", question, re.IGNORECASE)
+    ):
+        review = business(conn, viewer, question)
+        if review["sources"]:
+            return review
     if not numbers and context:
         numbers = [resolve_context(conn, viewer.org, context)]
         question += f" #{numbers[0]}"
         steps.append("Rechecked the previous issue and revision")
-    walk = bool(DEPENDENCY.search(question))
-    decision = bool(DECISION.search(question))
+    readiness = bool(READINESS.search(question))
+    walk = readiness or bool(DEPENDENCY.search(question))
+    decision = readiness or bool(DECISION.search(question))
     if plan:
         walk = walk or plan.dependencies
         decision = decision or plan.decisions
@@ -197,7 +212,7 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
         if len(roots) == 1 and len(records) <= 20:
             steps.append("Resolved one starting issue from project dependencies")
             numbers = [roots[0]["external_id"].split("/")[-1]]
-        elif not project_rows:
+        elif not project_rows and not readiness:
             probe = investigate(conn, viewer, question)
             options = [r for r in probe["sources"] if r["provider"] == "github"]
             steps.append("No project match. Searched related records for one issue")
@@ -264,6 +279,7 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
         and not findings
         and not context
         and not visited
+        and not readiness
         and not DECISION.search(question)
         and not DEPENDENCY.search(question)
     ):
@@ -279,13 +295,25 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
         ]
         fallback["trace"]["total_ms"] = round((perf_counter() - start) * 1000, 2)
         return fallback
+    recommendation = next_check(status, edges) if walk and not warnings else None
+    if readiness:
+        blocked = [n for n, state in status.items() if state in {"blocked", "paused"}]
+        if blocked:
+            warnings.insert(
+                0,
+                "Check these blocked or paused issues before releasing: "
+                + ", ".join(blocked)
+                + ".",
+            )
+        else:
+            warnings.insert(0, "These records alone cannot confirm release readiness.")
     ms = round((perf_counter() - start) * 1000, 2)
     return {
         "findings": findings,
         "sources": list(sources.values()),
         "uncertainty": list(dict.fromkeys(warnings)),
         "can_draft": False,
-        "recommendation": next_check(status, edges) if walk and not warnings else None,
+        "recommendation": recommendation,
         "trace": {
             "route": "plan",
             "steps": steps,

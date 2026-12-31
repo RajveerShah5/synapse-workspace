@@ -28,7 +28,7 @@ Open [Overview](http://127.0.0.1:8010/#overview) with `.local/solstice_riley.key
 
 A separate native test connects to one private repository containing only fictional issues. See [GitHub lab setup](docs/ingestion.md#native-github-cli-lab). After the first successful CLI import, double-click [Synapse GitHub.command](Synapse%20GitHub.command) to refresh that repository and open Synapse. Use `.local/github-lab_reviewer.key` in a private window. The ordinary launcher remains offline.
 
-With Ollama running, check **Plan with local Ollama** and ask “Is Juniper ready to ship? What must happen first and what rollout policy did we choose?” The tested Juniper scenario traces a release through migration checks to a completed restore. A dated decision calls for a one-site pilot. [Planning limits](docs/operations.md#optional-local-planning)
+With Ollama running, open **Local AI** and check **Plan with local Ollama** and ask “Is Juniper ready to ship? What must happen first and what rollout policy did we choose?” The tested Juniper scenario traces a release through migration checks to a completed restore. A dated decision calls for a one-site pilot. [Planning limits](docs/operations.md#optional-local-planning)
 
 ## Run with Docker
 
@@ -95,7 +95,7 @@ The launcher initializes its own Unix-socket PostgreSQL cluster and caches the c
 
 ### Optional local planning and passage selection
 
-The default answer uses structured facts and reference-linked extracts. To enable local passage selection on the native host, use an installed Ollama model. With `llama3.2:3b` already present, run the following in a separate terminal and check **Select passages with local Ollama**. An alternative local model can be configured with `SYNAPSE_OLLAMA_MODEL` before starting the API.
+The default answer uses structured facts and reference-linked extracts. To enable local passage selection on the native host, use an installed Ollama model. With `llama3.2:3b` already present, run the following in a separate terminal, open **Local AI** and check **Select passages with local Ollama**. An alternative local model can be configured with `SYNAPSE_OLLAMA_MODEL` before starting the API.
 
 ```sh
 OLLAMA_HOST=127.0.0.1:11439 OLLAMA_NO_CLOUD=1 ollama serve

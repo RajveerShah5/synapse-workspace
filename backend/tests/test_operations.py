@@ -52,6 +52,20 @@ def test_plan_and_dependency_boundaries(monkeypatch):
         assert not api.get("/api/catalog", params={"q": "regional recovery"}).json()
 
 
+def test_release_question_without_model(monkeypatch):
+    question = "Can we ship Aurora? What's holding us up?"
+    with member(monkeypatch) as api:
+        result = ask(api, question)
+        assert "verified restore" in str(result["findings"])
+        assert "#453" in result["recommendation"]
+        assert not result["can_draft"]
+        assert not ask(api, "Can we ship UnrelatedProject?")["sources"]
+    with member(monkeypatch, "sam") as api:
+        result = ask(api, question)
+        assert "Cannot verify #453" in str(result["uncertainty"])
+        assert result["recommendation"] is None and "Mira Patel" not in str(result)
+
+
 def test_historical_decisions_and_followup(monkeypatch):
     with member(monkeypatch) as api:
         topic = {"id": "platform-451", "revision": 1}

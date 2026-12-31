@@ -188,11 +188,21 @@ def investigate(conn, viewer, question: str, selector: PassageSelector | None = 
         uncertain.append("There is no dated team assignment for the requested day.")
     if not rows or (explicit and not issue):
         uncertain.append("Insufficient accessible evidence to verify that request.")
+    # Keep the original offsets for highlighting. Skip metadata and decisions
+    # superseded at the requested date, including for local passage selection.
     passages = []
     for r in sorted(rows, key=lambda r: r["occurred_at"]):
+        inactive = {
+            f["start"]
+            for f in r["assertions"]
+            if f["predicate"] == "decided" and not active(f, as_of)
+        }
         for part in re.finditer(r"[^\n]+", r["body"]):
-            if not re.match(r"^(Assignee|Status|Team):", part[0]):
-                passages.append((r, part))
+            if part.start() in inactive or re.match(
+                r"^(Assignee|Status|Team|Project|Customer|Meeting|Depends on):", part[0]
+            ):
+                continue
+            passages.append((r, part))
     model = None
     if selector and passages and not direct:
         try:
@@ -230,10 +240,14 @@ def investigate(conn, viewer, question: str, selector: PassageSelector | None = 
     if asks_cause and rows:
         uncertain.append(
             "A similar symptom alone cannot establish the same production cause. Verify the affected runs before drawing that conclusion."
+            if any("staging" in r["body"].casefold() for r in rows)
+            else "These records alone cannot confirm the cause."
         )
     unresolved = any(f["kind"] == "uncertain" for r in rows for f in r["assertions"])
     if unresolved and not asks_cause and not direct:
-        uncertain.append("The reported cause is still unconfirmed.")
+        uncertain.append(
+            "Some claims in these records are unconfirmed. Check the cited evidence."
+        )
     # An action requires a separate explicit request and independent policy checks.
     ids = {r["id"] for r in rows}
     can_draft = (

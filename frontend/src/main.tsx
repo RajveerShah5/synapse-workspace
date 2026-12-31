@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Activity, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Icon, Logo, Source } from "./icons";
 import "./style.css";
@@ -342,7 +342,7 @@ function Library({ profile, items, health }: Workspace) {
           <strong>{tab}</strong>
           <span className="tag">Synthetic data</span>
         </header>
-        {tab === "Investigate" ? (
+        <Activity mode={tab === "Investigate" ? "visible" : "hidden"}>
           <Investigation
             key={items.map((i) => i.id + ":" + i.revision).join("/")}
             items={items}
@@ -351,7 +351,8 @@ function Library({ profile, items, health }: Workspace) {
               setJob(id);
             }}
           />
-        ) : tab === "Overview" ? (
+        </Activity>
+        {tab === "Investigate" ? null : tab === "Overview" ? (
           <Overview
             state={overview}
             open={(id) => {

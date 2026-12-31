@@ -135,7 +135,7 @@ function Brief({
   const planning = data.trace.planning;
   return (
     <div className="brief">
-      <div>
+      <div className="answer-main">
         {data.analysis && <Snapshot data={data.analysis} />}
         {data.uncertainty.length > 0 && (
           <div className="caution">{data.uncertainty.join(" ")}</div>
@@ -211,7 +211,7 @@ function Brief({
           )
         )}
       </div>
-      <div>
+      <div className="answer-side">
         {data.recommendation && (
           <div className="next">
             <h3>Recommended action</h3>
@@ -293,6 +293,27 @@ function Brief({
   );
 }
 
+function suggestions(items: Evidence[]) {
+  const questions = new Set<string>();
+  for (const item of items) {
+    const project = item.assertions.find(
+      (f) => f.predicate === "part of",
+    )?.object;
+    if (!project) continue;
+    if (
+      item.provider === "github" &&
+      item.assertions.some((f) => f.predicate === "depends on")
+    )
+      questions.add("What is blocking " + project + "?");
+    if (item.assertions.some((f) => f.predicate === "decided"))
+      questions.add("What was decided for " + project + "?");
+  }
+  const issue = items.find((i) => i.provider === "github");
+  if (issue)
+    questions.add("Who owns #" + issue.external_id.split("/").pop() + "?");
+  return Array.from(questions).slice(0, 3);
+}
+
 export function Investigation({ items, onDraft }: Props) {
   const sample = items.some(
     (x) =>
@@ -307,6 +328,7 @@ export function Investigation({ items, onDraft }: Props) {
         ? "Who is affected by the Atlas renewal policy?"
         : "";
   const [question, setQuestion] = useState(sample);
+  const [options, setOptions] = useState(false);
   const [local, setLocal] = useState(false);
   const [plan, setPlan] = useState(false);
   const [answer, setAnswer] = useState<Answer>();
@@ -316,16 +338,17 @@ export function Investigation({ items, onDraft }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const draftKey = useRef(crypto.randomUUID());
-  async function run() {
-    if (busy || question.trim().length < 3) return;
+  async function run(prompt = question) {
+    if (busy || prompt.trim().length < 3) return;
+    setQuestion(prompt);
     setBusy(true);
     setError("");
     setAnswer(undefined);
-    setAsked(question);
+    setAsked(prompt);
     setPrevious(topic?.id);
     try {
       const result = await request<Answer>("investigate", {
-        question,
+        question: prompt,
         local_model: local,
         plan_with_model: plan,
         context: topic ? { id: topic.id, revision: topic.revision } : undefined,
@@ -339,8 +362,11 @@ export function Investigation({ items, onDraft }: Props) {
       setBusy(false);
     }
   }
+  // Activity restores this view on tab changes. Only start the sample once per evidence set.
+  const started = useRef(false);
   useEffect(() => {
-    if (sample) void run();
+    if (!started.current && sample) void run();
+    started.current = true;
   }, []);
   async function prepare() {
     if (!answer) return;
@@ -364,7 +390,18 @@ export function Investigation({ items, onDraft }: Props) {
   }
   return (
     <div className="page">
-      <h1>Investigate</h1>
+      <div className="row investigation-heading">
+        <h1>Investigate</h1>
+        <button
+          aria-expanded={options}
+          aria-controls="model-options"
+          onClick={() => setOptions(!options)}
+        >
+          <Icon name="network" size={16} /> Local AI
+          {plan || local ? " · On" : ""}
+          <Icon name="right" size={14} />
+        </button>
+      </div>
       <form
         className="ask"
         onSubmit={(e) => {
@@ -376,9 +413,15 @@ export function Investigation({ items, onDraft }: Props) {
           <Icon name="search" size={20} />
           <textarea
             rows={2}
-            onFocus={(e) => e.target.select()}
+            onFocus={(e) => {
+              if (question === asked) e.target.select();
+            }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (
+                e.key === "Enter" &&
+                !e.shiftKey &&
+                !e.nativeEvent.isComposing
+              ) {
                 e.preventDefault();
                 void run();
               }
@@ -391,11 +434,14 @@ export function Investigation({ items, onDraft }: Props) {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
           />
-          <button className="primary" disabled={busy}>
+          <button
+            className="primary"
+            disabled={busy || question.trim().length < 3}
+          >
             Investigate
           </button>
         </div>
-        <div className="model-options">
+        <div id="model-options" className="model-options" hidden={!options}>
           <label>
             <input
               type="checkbox"
@@ -417,7 +463,7 @@ export function Investigation({ items, onDraft }: Props) {
       <Questions
         question={asked}
         topic={previous}
-        sources={answer?.sources ?? []}
+        sources={answer && asked === question ? answer.sources : []}
         busy={busy}
         restore={(q) => {
           setTopic(items.find((x) => x.id === q.topic));
@@ -425,7 +471,28 @@ export function Investigation({ items, onDraft }: Props) {
           setAnswer(undefined);
           document.querySelector("textarea")?.focus();
         }}
-      />
+      >
+        {answer && answer.sources.some((s) => s.provider === "github") && (
+          <div className="row follow">
+            {answer.sources
+              .filter((s) => s.provider === "github")
+              .map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    setTopic(s);
+                    setQuestion("");
+                    setAnswer(undefined);
+                    document.querySelector("textarea")?.focus();
+                  }}
+                >
+                  Follow up on #{s.external_id.split("/").pop()}
+                </button>
+              ))}
+          </div>
+        )}
+      </Questions>
       {topic && (
         <div className="row follow">
           Following up on {topic.title}
@@ -434,37 +501,40 @@ export function Investigation({ items, onDraft }: Props) {
           </button>
         </div>
       )}
-      {answer && answer.sources.some((s) => s.provider === "github") && (
-        <div className="row follow">
-          {answer.sources
-            .filter((s) => s.provider === "github")
-            .map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  setTopic(s);
-                  setQuestion("");
-                  setAnswer(undefined);
-                  document.querySelector("textarea")?.focus();
-                }}
-              >
-                Follow up on #{s.external_id.split("/").pop()}
-              </button>
-            ))}
-        </div>
-      )}
       {error && <div role="alert">{error}</div>}
       {busy && !answer && <p role="status">Reviewing accessible sources…</p>}
       {answer && (
         <>
           {asked !== question && <p>Results for “{asked}”</p>}
-          <Brief data={answer} prepare={prepare} busy={busy} />
+          <Brief
+            data={answer}
+            prepare={prepare}
+            busy={busy || asked !== question}
+          />
         </>
       )}
       {!answer && !busy && !error && (
-        <div className="empty">
-          Enter a question to review evidence from your workspace.
+        <div className="suggestions">
+          {topic ? (
+            <p>Ask about ownership, status or dependencies for this issue.</p>
+          ) : items.length === 0 ? (
+            <p>No evidence is available. Check your sources in Integrations.</p>
+          ) : (
+            <>
+              <h3>Ask about your evidence</h3>
+              {suggestions(items).map((q) => (
+                <button key={q} onClick={() => void run(q)}>
+                  <Icon name="search" size={16} />
+                  {q}
+                  <Icon name="right" size={15} />
+                </button>
+              ))}
+              <p>
+                Include a project, customer or issue number to narrow your
+                search.
+              </p>
+            </>
+          )}
         </div>
       )}
     </div>
