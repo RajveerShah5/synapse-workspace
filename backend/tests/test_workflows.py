@@ -1,5 +1,7 @@
+import secrets
 import subprocess
 import sys
+from hashlib import sha256
 from uuid import uuid4
 
 import pytest
@@ -7,7 +9,11 @@ from conftest import member_app as create_app
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from synapse import worker
-from synapse.db import database, workflow_database
+from synapse.api import create_app as authenticated_app
+from synapse.auth import COOKIE, provision
+from synapse.connectors.fixtures import recordings
+from synapse.db import Viewer, database, ingest_database, workflow_database
+from synapse.sync import sync_page
 
 pytestmark = pytest.mark.usefixtures("cluster")
 HEADERS = {"X-Synapse-Action": "review"}
@@ -231,11 +237,45 @@ def test_excluded_source_blocks_dispatch(api):
         api.post("/api/sources/slack", json={"included": True})
 
 
+def durable_state(conn):
+    """Compare every stored field before reactivating the worker, independent of row order."""
+    tables = (
+        "memberships",
+        "access_grants",
+        "resources",
+        "resource_versions",
+        "sync_state",
+        "sync_events",
+        "runs",
+        "run_events",
+        "sandbox_comments",
+    )
+    result = {}
+    for table in tables:
+        rows = conn.scalars(text(f"SELECT to_jsonb(t)::text FROM {table} AS t"))
+        result[table] = sorted(sha256(row.encode()).digest() for row in rows)
+        assert result[table], table
+    return result
+
+
+def fresh_key():
+    key = secrets.token_hex(32)
+    with database(admin=True).begin() as conn:
+        provision(conn, Viewer("northstar", "maya"), key, rotate=True)
+    return key
+
+
 def test_recover_destination_after_backup(api, monkeypatch):
     """Restore only a disposable test database. Never retain sessions or member keys."""
     import os
 
     assert os.environ["SYNAPSE_DB_NAME"].startswith("test_synapse_")
+    slack = next(
+        source
+        for source in recordings()
+        if source.org == "northstar" and source.provider == "slack"
+    )
+    assert sync_page(ingest_database(), slack, 10).results["edited"] == 1
     run = draft(api)
     assert decide(api, run).status_code == 200
     engine = workflow_database(True)
@@ -243,6 +283,18 @@ def test_recover_destination_after_backup(api, monkeypatch):
     with database(admin=True).connect() as conn:
         receipt = conn.scalar(text("SELECT receipt FROM sandbox_comments"))
         assert receipt
+        assert conn.scalar(text("SELECT count(embedding) FROM resource_versions")) > 0
+        assert conn.scalar(text("SELECT max(revision) FROM resource_versions")) > 1
+        expected = durable_state(conn)
+    key = fresh_key()
+    with TestClient(authenticated_app(), headers=HEADERS) as signed_in:
+        assert (
+            signed_in.post("/api/session/login", json={"key": key}).status_code == 200
+        )
+        binding = signed_in.get("/api/me").json()["session"]
+        cookie = signed_in.cookies[COOKIE]
+        signed_in.headers["X-Synapse-Session"] = binding
+        assert latest(signed_in)["id"] == run["id"]
     env = {
         "PATH": os.environ["PATH"],
         "PGHOST": os.environ["SYNAPSE_DB_HOST"],
@@ -287,14 +339,43 @@ def test_recover_destination_after_backup(api, monkeypatch):
             )
             monkeypatch.setenv("SYNAPSE_DB_NAME", recovered)
             with database(admin=True).begin() as conn:
-                for table in ("browser_sessions", "access_keys"):
+                assert durable_state(conn) == expected
+                for table in ("browser_sessions", "access_keys", "worker_heartbeat"):
                     assert not conn.scalar(text(f"SELECT count(*) FROM {table}"))
                 conn.execute(text("INSERT INTO worker_heartbeat VALUES (true,'epoch')"))
                 conn.execute(text("UPDATE runs SET available_at=now()"))
             recovered_worker = workflow_database(True)
             assert worker.tick(recovered_worker)
             assert not worker.tick(recovered_worker)
-            with TestClient(create_app()) as restored:
+            with TestClient(authenticated_app(), headers=HEADERS) as restored:
+                old_headers = {
+                    "Cookie": f"{COOKIE}={cookie}",
+                    "X-Synapse-Session": binding,
+                }
+                assert restored.get("/api/me", headers=old_headers).status_code == 401
+                assert (
+                    restored.post("/api/session/login", json={"key": key}).status_code
+                    == 401
+                )
+                replacement = fresh_key()
+                assert (
+                    restored.post(
+                        "/api/session/login", json={"key": replacement}
+                    ).status_code
+                    == 200
+                )
+                assert (
+                    restored.get(
+                        "/api/workflows", headers={"X-Synapse-Session": binding}
+                    ).status_code
+                    == 401
+                )
+                restored.headers["X-Synapse-Session"] = restored.get("/api/me").json()[
+                    "session"
+                ]
+                assert restored.get("/api/evidence/acme-report").status_code == 200
+                assert restored.get("/api/evidence/hook-report").json()["revision"] == 2
+                assert restored.get("/api/evidence/lumen-duplicate").status_code == 404
                 final = latest(restored)
                 assert final["state"] == "completed" and final["receipt"] == str(
                     receipt

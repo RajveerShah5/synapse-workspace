@@ -39,19 +39,19 @@ The local, synthetic MVP covers milestones 0 through 7. See [ingestion](ingestio
 | Integration controls | Persist per-member exclusions. Confirm filtered retrieval, redacted workflows and stale dispatch without a sandbox comment. |
 | Cross-source workflows | Compare two revenue periods, inspect differing policies, preserve aliases, exclude a source and check a second member with fewer grants. |
 | Personal memory | Save, rate and clear prompts. Suppress stale or inaccessible references. Exercise worker expiry. |
-| Connector Lab | Ingest one verified synthetic Drive snapshot. Test raw Drive and Slack responses and signed event delivery locally. |
+| Connector Lab | Ingest one verified synthetic Drive snapshot. Test raw Drive, Slack, Gmail, Calendar, Jira and Notion responses and signed Slack event delivery locally. |
 | Native launcher | Start the server and worker together, check duplicate launch handling, shut down and restart. |
 | Planning and time | Check optional local model routing and fallback, resolve a named project, traverse a chain, flag cycles, compare tickets and check dated ownership and superseding decisions. |
 | Private reviews | Acknowledge alerts, mute a category, approve a specific report and persist onboarding progress. Hide inaccessible evidence and reject stale updates. |
 | Device authorization | Simulate pending, throttled, denied, renewed and expired grants. Exercise the reader across token changes. |
-| Operations | Inspect heartbeat and queue status, restore a partially completed operation and replay it without a duplicate. Exercise indexed reads with 100,000 synthetic records. |
+| Operations | Inspect heartbeat and queue status, restore revisions and audit events, reject stale credentials and replay an interrupted operation without a duplicate. Exercise indexed reads with 100,000 synthetic records. |
 
 See [operations](operations.md) for the measured scope and reproduction commands.
 
 ## Remaining delivery gates
 
 1. Validate the GitHub App device flow and token rotation against GitHub. Verify identity mapping and upstream permission reconciliation before private data.
-2. Establish retention and purge policies and expand the local restore drill for revisions, embeddings, sessions, audit events and workflow payloads. Verify hosted authentication, secret isolation and access controls independently.
+2. Establish retention and purge policies for source data and backups. Extend recovery to a clean cluster with independent credentials and measured recovery targets. Verify hosted authentication, secret isolation and access controls independently.
 3. Expand the benchmark to independently authored stories, ambiguous references and conflicting reports. Measure extraction F1 and answer coverage before increasing graph complexity.
 4. Validate live Slack delivery and direct Drive polling, incremental authorization, token renewal and provider-specific throttling. Keep any changes to model settings or retrieval weights reviewable through regression reports.
 5. Extend the repeated-topic search run to diverse full documents and concurrent dashboards. Validate production monitoring, deployment rollback and incident response. Require a separate decision before enabling any outbound provider writes.
