@@ -55,7 +55,7 @@ Use [OpenAPI](http://127.0.0.1:8010/docs) for request shapes. All POSTs require 
 | GET /api/evidence | Latest authorized records, newest first |
 | GET /api/evidence/{resource_id} | Current record. Missing and forbidden return the same 404 |
 | POST /api/search | Question and strategy, returning up to six ranked records |
-| POST /api/investigate | Question and optional local_model boolean. Returns cited findings, evidence, uncertainty, recommendation and trace |
+| POST /api/investigate | Question with optional local model flags or [one-time GPT mode](operations.md#optional-gpt-planning). Returns cited findings, evidence, uncertainty, recommendation and trace |
 | GET /api/workflows | Latest 100 personal runs with event history. Body and receipts are hidden when evidence is no longer current or accessible |
 | POST /api/workflows | Client-generated UUID and the two exact source revisions. Reuse the same UUID when retrying a request |
 | POST /api/workflows/{run_id} | Action, revision and digest. Include a body only for edit |

@@ -171,7 +171,7 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
         if plan.decisions:
             checks.append("dated decisions")
         steps.append(
-            "Local model suggested " + (" and ".join(checks) or "standard retrieval")
+            "Model suggested " + (" and ".join(checks) or "standard retrieval")
         )
         if checks and not (walk or decision):
             steps.append("Discarded suggestions unrelated to the question")
@@ -187,9 +187,9 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
             else "Combined text, semantic and relationship matches"
         )
         if (trace.get("model") or {}).get("error"):
-            steps.append("Local selection failed. Used exact source excerpts")
+            steps.append("Passage selection failed. Used exact source excerpts")
         elif trace.get("model"):
-            steps.append("Checked local passage selections")
+            steps.append("Checked model passage selections")
         if not result["sources"]:
             steps.append("Stopped because no accessible records matched")
         trace["steps"] = steps + ["Checked citations and action eligibility"]

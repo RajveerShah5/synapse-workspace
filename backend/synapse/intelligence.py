@@ -262,7 +262,11 @@ def investigate(conn, viewer, question: str, selector: PassageSelector | None = 
             TypeError,
             OverflowError,
         ):
-            model = {"error": "local_selection_failed"}
+            model = {
+                "error": "openai_selection_failed"
+                if getattr(selector, "provider", "local") == "openai"
+                else "local_selection_failed"
+            }
     if not (direct and findings) and not any(
         f["label"] == "Selected passage" for f in findings
     ):

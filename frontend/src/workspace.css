@@ -504,3 +504,24 @@ div.review {
     font-size: 12px;
   }
 }
+
+.gpt-options {
+  flex-basis: 100%;
+  min-width: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.gpt-options p,
+.gpt-result {
+  font-size: 13px;
+  margin: 4px 0 10px;
+}
+.gpt-options label {
+  max-width: 100%;
+  margin-bottom: 12px;
+}
+.gpt-options button {
+  font-size: 13px;
+  padding: 8px 12px;
+}

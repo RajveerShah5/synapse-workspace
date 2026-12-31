@@ -25,6 +25,7 @@ type Answer = {
     retrieval: string;
     retrieval_ms: number;
     total_ms: number;
+    openai_attempts?: number;
     planning?: {
       mode: string;
       ms: number;
@@ -136,6 +137,19 @@ function Brief({
   return (
     <div className="brief">
       <div className="answer-main">
+        {data.trace.openai_attempts !== undefined && (
+          <p className="gpt-result" role="status">
+            {data.trace.openai_attempts === 0
+              ? "Handled locally. No GPT request was needed."
+              : planning?.mode === "fallback"
+                ? "GPT planning failed. Used local rules."
+                : model?.error
+                  ? "GPT planned the checks. Passage selection failed, so local extracts are shown."
+                  : model
+                    ? "GPT planned the checks and reviewed excerpts."
+                    : "GPT planned the checks from your question."}
+          </p>
+        )}
         {data.analysis && <Snapshot data={data.analysis} />}
         {data.uncertainty.length > 0 && (
           <div className="caution">{data.uncertainty.join(" ")}</div>
@@ -263,7 +277,7 @@ function Brief({
               <li key={i}>{step}</li>
             ))}
           </ol>
-          {planning?.mode === "local" && (
+          {(planning?.mode === "local" || planning?.mode === "openai") && (
             <p>
               Plan · {planning.name} · {planning.ms} ms ·{" "}
               {planning.input_tokens} input tokens · {planning.output_tokens}{" "}
@@ -271,7 +285,7 @@ function Brief({
             </p>
           )}
           {model?.error ? (
-            <p>Local model unavailable. Showing source extracts.</p>
+            <p>Passage selection unavailable. Showing source extracts.</p>
           ) : (
             model && (
               <p>
@@ -280,7 +294,14 @@ function Brief({
               </p>
             )
           )}
-          <p>Local inference · $0 provider fees</p>
+          {data.trace.openai_attempts ? (
+            <p>
+              OpenAI API · {data.trace.openai_attempts} attempted · Check API
+              billing for cost
+            </p>
+          ) : (
+            <p>Local inference · $0 provider fees</p>
+          )}
         </details>
       </div>
       {selected && (
@@ -329,6 +350,13 @@ export function Investigation({ items, onDraft }: Props) {
         : "";
   const [question, setQuestion] = useState(sample);
   const [options, setOptions] = useState(false);
+  const [gptReady, setGptReady] = useState(false);
+  const [shareExcerpts, setShareExcerpts] = useState(false);
+  useEffect(() => {
+    request<{ openai: boolean }>("ai")
+      .then((r) => setGptReady(r.openai))
+      .catch(() => setGptReady(false));
+  }, []);
   const [local, setLocal] = useState(false);
   const [plan, setPlan] = useState(false);
   const [answer, setAnswer] = useState<Answer>();
@@ -338,8 +366,9 @@ export function Investigation({ items, onDraft }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const draftKey = useRef(crypto.randomUUID());
-  async function run(prompt = question) {
+  async function run(prompt = question, gpt?: "plan" | "plan_and_select") {
     if (busy || prompt.trim().length < 3) return;
+    setShareExcerpts(false);
     setQuestion(prompt);
     setBusy(true);
     setError("");
@@ -349,8 +378,9 @@ export function Investigation({ items, onDraft }: Props) {
     try {
       const result = await request<Answer>("investigate", {
         question: prompt,
-        local_model: local,
-        plan_with_model: plan,
+        local_model: !gpt && local,
+        plan_with_model: !gpt && plan,
+        gpt,
         context: topic ? { id: topic.id, revision: topic.revision } : undefined,
       });
       setAnswer(result);
@@ -395,10 +425,13 @@ export function Investigation({ items, onDraft }: Props) {
         <button
           aria-expanded={options}
           aria-controls="model-options"
-          onClick={() => setOptions(!options)}
+          onClick={() => {
+            setOptions(!options);
+            setShareExcerpts(false);
+          }}
         >
-          <Icon name="network" size={16} /> Local AI
-          {plan || local ? " · On" : ""}
+          <Icon name="network" size={16} /> AI options
+          {plan || local ? " · Local" : ""}
           <Icon name="right" size={14} />
         </button>
       </div>
@@ -432,7 +465,10 @@ export function Investigation({ items, onDraft }: Props) {
             minLength={3}
             placeholder="Ask about an issue or customer…"
             value={question}
-            onChange={(e) => setQuestion(e.target.value)}
+            onChange={(e) => {
+              setShareExcerpts(false);
+              setQuestion(e.target.value);
+            }}
           />
           <button
             className="primary"
@@ -458,6 +494,43 @@ export function Investigation({ items, onDraft }: Props) {
             />{" "}
             Select passages with local Ollama
           </label>
+          <div className="gpt-options">
+            <strong>GPT via OpenAI</strong>
+            {gptReady ? (
+              <>
+                <p>
+                  Run once with GPT sends your question to OpenAI for planning.
+                  API charges may apply. The regular Investigate button stays
+                  local.
+                </p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={shareExcerpts}
+                    onChange={(e) => setShareExcerpts(e.target.checked)}
+                  />
+                  Also let GPT select from up to 12 source excerpts
+                </label>
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy || question.trim().length < 3}
+                  onClick={() =>
+                    void run(
+                      question,
+                      shareExcerpts ? "plan_and_select" : "plan",
+                    )
+                  }
+                >
+                  Run once with GPT
+                </button>
+              </>
+            ) : (
+              <p>
+                Off for this account. Your questions and evidence stay local.
+              </p>
+            )}
+          </div>
         </div>
       </form>
       <Questions
@@ -467,6 +540,7 @@ export function Investigation({ items, onDraft }: Props) {
         busy={busy}
         restore={(q) => {
           setTopic(items.find((x) => x.id === q.topic));
+          setShareExcerpts(false);
           setQuestion(q.question);
           setAnswer(undefined);
           document.querySelector("textarea")?.focus();

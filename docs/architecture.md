@@ -17,6 +17,10 @@ flowchart LR
     Lab[Optional private sandbox] --> Adapters
     API -->|Question only| Planner[Optional Ollama planning]
     Planner -->|Two flags| API
+    API -->|Opt-in question| GPT[External OpenAI Responses API]
+    GPT -->|Two flags| API
+    Retrieval -->|Separately approved excerpts| GPT
+    GPT -->|Passage indices| Findings
     API --> Reader[Restricted SQL role]
     Reader --> Policy[Transaction-local organization and viewer]
     Policy --> DB

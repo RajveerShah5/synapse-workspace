@@ -158,7 +158,7 @@ def run():
                 sessions[user] = login(browser, user)
                 if opts.local and opts.browser:
                     new_page = sessions[user][0]
-                    new_page.get_by_role("button", name="Local AI").click()
+                    new_page.get_by_role("button", name="AI options").click()
                     new_page.get_by_label("Plan with local Ollama").check()
                     new_page.get_by_label("Select passages with local Ollama").check()
             page, headers, records = sessions[user]

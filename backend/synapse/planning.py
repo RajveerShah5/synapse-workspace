@@ -13,15 +13,24 @@ SIMPLE_LOOKUP = re.compile(
 )
 
 
-def propose(question):
+def propose(question, model=None):
     if SIMPLE_LOOKUP.fullmatch(question):
         return None, {"mode": "direct", "ms": 0}
     started = perf_counter()
     try:
-        plan, stats = Ollama().plan(question)
+        model = model or Ollama()
+        plan, stats = model.plan(question)
         plan = ReadPlan.model_validate(plan)
-        report = {"mode": "local", **plan.model_dump(), **stats}
-    except (OSError, HTTPException, KeyError, ValueError, TypeError, OverflowError):
+        report = {"mode": model.provider, **plan.model_dump(), **stats}
+    except (
+        OSError,
+        HTTPException,
+        KeyError,
+        IndexError,
+        ValueError,
+        TypeError,
+        OverflowError,
+    ):
         plan, report = None, {"mode": "fallback"}
     report["ms"] = round((perf_counter() - started) * 1000, 2)
     return plan, report

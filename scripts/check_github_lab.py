@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={"width": 1440, "height": 1050})
     sign_in(page, "github-lab_reviewer")
     box = page.get_by_label("Investigation question")
-    page.get_by_role("button", name="Local AI").click()
+    page.get_by_role("button", name="AI options").click()
     page.get_by_label("Plan with local Ollama").check()
 
     def ask(question):

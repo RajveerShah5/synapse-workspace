@@ -22,9 +22,25 @@ The [extractor](../backend/synapse/knowledge.py) recognizes explicit project and
 
 ## Optional local planning
 
-In Investigate, open **Local AI** and select **Plan with local Ollama** or send `plan_with_model: true` to `POST /api/investigate`. The [router](../backend/synapse/planning.py) sends only the question to the local model. Its output must contain exactly two Boolean fields, `dependencies` and `decisions`. The model cannot choose identifiers or create new tools. Explicit dependency and decision requests take priority. Other questions must include a relevant timing or choice cue before the corresponding model suggestion can change the route. The server checks the session again after inference and resolves evidence under the viewer's permissions. A malformed plan or unavailable model falls back to the built-in rules. When a speculative plan finds no records, the planner can retry once using scoped retrieval without draft privileges. An explicit decision query still abstains on missing evidence. Some short ownership and status questions bypass model routing entirely.
+In Investigate, open **AI options** and select **Plan with local Ollama** or send `plan_with_model: true` to `POST /api/investigate`. The [router](../backend/synapse/planning.py) sends only the question to the local model. Its output must contain exactly two Boolean fields, `dependencies` and `decisions`. The model cannot choose identifiers or create new tools. Explicit dependency and decision requests take priority. Other questions must include a relevant timing or choice cue before the corresponding model suggestion can change the route. The server checks the session again after inference and resolves evidence under the viewer's permissions. A malformed plan or unavailable model falls back to the built-in rules. When a speculative plan finds no records, the planner can retry once using scoped retrieval without draft privileges. An explicit decision query still abstains on missing evidence. Some short ownership and status questions bypass model routing entirely.
 
 The model can misclassify a question. Inspect the trace for the selected checks, latency and token counts. The separate passage selection option uses authorized excerpts only for ordinary retrieval. The dependency walk adapts to returned records and can recommend checking an open prerequisite whose own prerequisites are closed. Unresolved evidence or conflicting claims suppress that recommendation. The result does not authorize a rollout.
+
+## Optional GPT planning
+
+The native API disables GPT unless both server settings are present. `GET /api/ai` reports availability to the current signed-in member. It reveals neither the configured member nor the key. Availability indicates local configuration only. It cannot confirm a balance or model access.
+
+- Set `SYNAPSE_OPENAI_VIEWER` to one synthetic member such as `westhaven:ada` and provide `SYNAPSE_OPENAI_API_KEY` through the server process environment. Keep the key out of source files, browser settings and shared logs. Restart the native launcher to apply changes. Remove the settings and restart to disable access.
+- The configurable default is `SYNAPSE_OPENAI_MODEL=gpt-5.4`. It needs the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with [structured output](https://developers.openai.com/api/docs/guides/structured-outputs/) and low reasoning effort. The app does not reuse a ChatGPT session, the Codex login or a generic API key.
+- [API billing is separate from ChatGPT](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform). This feature cannot enforce a free-credit balance. Leave it disabled for a zero-spend deployment. No API key is required for the local tests.
+
+**Run once with GPT** requests planning with `gpt: "plan"` on `POST /api/investigate`. It sends only the question as user data. GPT can suggest checking dependencies and dated decisions. The application decides which checks to execute. Direct lookups and project calculations can skip OpenAI entirely.
+
+**Also let GPT select** uses `gpt: "plan_and_select"`. When passage selection applies, a second request contains the question and up to 12 authorized excerpts of at most 600 characters each. Follow-up questions can include the resolved issue number. Only use synthetic inputs. This option resets after submission. Pressing Enter or clicking **Investigate** always uses a local path. GPT and Ollama flags cannot be combined on the same request.
+
+The [adapter](../backend/synapse/models.py) sets `store: false`, sends no tools, and accepts only a typed plan or up to four validated passage indices. A failed plan falls back to built-in rules without retrying or sending passages. The trace shows attempted requests and available token counts. Cost is unknown when a call was attempted. Session and evidence checks still apply and GPT has no write permissions.
+
+The [contract tests](../backend/tests/test_gpt.py) simulate HTTPS responses, including access denial, timeouts, malformed output and provider errors. These tests cannot verify live credentials, pricing or model quality.
 
 ## Private review workflows
 

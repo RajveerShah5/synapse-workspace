@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from synapse import workflows
 from synapse.db import authorized
-from synapse.models import Ollama
+from synapse.models import GPT, Ollama, openai_enabled
 from synapse.planner import execute, is_project_review
 from synapse.planning import propose
 from synapse.retrieval import Strategy, rank
@@ -28,6 +28,7 @@ class Question(Input):
     context: Context | None = None
     question: str = Field(min_length=3, max_length=600)
     local_model: bool = False
+    gpt: Literal["plan", "plan_and_select"] | None = None
     plan_with_model: bool = Field(default=False, strict=True)
 
 
@@ -83,23 +84,37 @@ def router(engine, coordinator, current):
                 ).mappings()
             ]
 
+    @api.get("/ai")
+    def ai_options(viewer=member):
+        return {"openai": openai_enabled(viewer)}
+
     @api.post("/investigate")
     def investigate_request(request: Question, http: Request, viewer=member):
+        gpt = None
+        if request.gpt:
+            if request.local_model or request.plan_with_model:
+                raise HTTPException(422, "Choose one AI provider.")
+            if not openai_enabled(viewer):
+                raise HTTPException(403, "GPT is disabled for this member.")
+            gpt = GPT()
         # Model routing only sees the question. Keep the DB connection free during inference.
         plan, report = (
-            propose(request.question)
-            if request.plan_with_model
+            propose(request.question, gpt)
+            if (gpt or request.plan_with_model)
             and not is_project_review(request.question, request.context)
             else (None, None)
         )
         if report and getattr(http.state, "binding", None) and current(http) != viewer:
             raise HTTPException(401, "Sign in to continue")
+        selector = Ollama() if request.local_model else None
+        if request.gpt == "plan_and_select" and report and report["mode"] == "openai":
+            selector = gpt
         with authorized(engine, viewer) as conn:
             result = execute(
                 conn,
                 viewer,
                 request.question,
-                Ollama() if request.local_model else None,
+                selector,
                 request.context,
                 plan,
             )
@@ -109,10 +124,17 @@ def router(engine, coordinator, current):
             trace["total_ms"] = round(trace["total_ms"] + report["ms"], 2)
             if report["mode"] == "fallback":
                 trace["steps"].insert(
-                    0, "Local planning unavailable. Used built-in rules"
+                    0,
+                    ("GPT" if gpt else "Local")
+                    + " planning unavailable. Used built-in rules",
                 )
             elif report["mode"] == "direct":
                 trace["steps"].insert(0, "Used a direct lookup without model planning")
+        if gpt:
+            trace = result["trace"]
+            trace["openai_attempts"] = gpt.attempts
+            if gpt.attempts:
+                trace["external_cost_usd"] = None
         # The selector may take seconds. Check for a revoked session as well as lost grants.
         if getattr(http.state, "binding", None) and current(http) != viewer:
             raise HTTPException(401, "Sign in to continue")

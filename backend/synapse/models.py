@@ -1,8 +1,8 @@
-"""Optional local routing and passage selection. No generated text enters an action."""
+"""Optional bounded routing and passage selection. No generated text enters an action."""
 
 import json
 import os
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPSConnection
 from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -15,6 +15,7 @@ class ReadPlan(BaseModel):
 
 
 class Selection(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
     passages: list[int] = Field(max_length=4)
 
 
@@ -22,7 +23,9 @@ class PassageSelector(Protocol):
     def choose(self, question: str, passages: list[str]) -> tuple[list[int], dict]: ...
 
 
-class Ollama:
+class ReadModel:
+    provider = "local"
+
     def plan(self, question):
         return self._request(
             ReadPlan,
@@ -44,6 +47,11 @@ class Ollama:
             i for i in dict.fromkeys(selection.passages) if 0 <= i < len(passages)
         ], stats
 
+    def _request(self, schema, policy, payload):
+        raise NotImplementedError
+
+
+class Ollama(ReadModel):
     def _request(self, schema, policy, payload):
         model = os.environ.get("SYNAPSE_OLLAMA_MODEL", "llama3.2:3b")
         data = {
@@ -81,3 +89,78 @@ class Ollama:
             }
         finally:
             client.close()
+
+
+def openai_enabled(viewer):
+    return os.environ.get(
+        "SYNAPSE_OPENAI_VIEWER"
+    ) == f"{viewer.org}:{viewer.user}" and bool(
+        os.environ.get("SYNAPSE_OPENAI_API_KEY", "").strip()
+    )
+
+
+class GPT(ReadModel):
+    """One investigation. No model-selected endpoint, tools, history or retries."""
+
+    provider = "openai"
+
+    def __init__(self):
+        self.attempts = 0
+        self.model = os.getenv("SYNAPSE_OPENAI_MODEL", "gpt-5.4")
+
+    def choose(self, question, passages):
+        return super().choose(question, [s[:600] for s in passages[:12]])
+
+    def _request(self, schema, policy, payload):
+        data = {
+            "model": self.model,
+            "store": False,
+            "instructions": policy,
+            "input": json.dumps(payload),
+            "max_output_tokens": 512,
+            "reasoning": {"effort": "low"},
+            "text": {
+                "format": {
+                    "type": "json_schema",
+                    "name": schema.__name__,
+                    "strict": True,
+                    "schema": schema.model_json_schema(),
+                }
+            },
+        }
+        client = HTTPSConnection("api.openai.com", timeout=20)
+        self.attempts += 1
+        try:
+            client.request(
+                "POST",
+                "/v1/responses",
+                json.dumps(data),
+                {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer "
+                    + os.environ["SYNAPSE_OPENAI_API_KEY"].strip(),
+                },
+            )
+            response = client.getresponse()
+            if response.status != 200:
+                raise OSError("OpenAI request failed")
+            raw = response.read(65537)
+        finally:
+            client.close()
+        if len(raw) > 65536:
+            raise ValueError("Oversize response")
+        result = json.loads(raw)
+        if not isinstance(result, dict) or result.get("status") != "completed":
+            raise ValueError("Incomplete response")
+        messages = [m for m in result["output"] if m["type"] == "message"]
+        if len(messages) != 1 or messages[0]["role"] != "assistant":
+            raise ValueError("Expected one model message")
+        content = messages[0]["content"]
+        if len(content) != 1 or content[0]["type"] != "output_text":
+            raise ValueError("No structured answer")
+        parsed = schema.model_validate_json(content[0]["text"])
+        return parsed, {
+            "name": self.model,
+            "input_tokens": int(result["usage"]["input_tokens"]),
+            "output_tokens": int(result["usage"]["output_tokens"]),
+        }
