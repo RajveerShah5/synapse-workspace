@@ -16,6 +16,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from synapse.auth import identity, session_database, session_router
 from synapse.briefings import briefing_router
+from synapse.chatgpt import ChatGPT
 from synapse.db import Viewer, authorized, database, workflow_database
 from synapse.history import history_router
 from synapse.integrations import Provider, sources_router
@@ -177,6 +178,8 @@ def create_app() -> FastAPI:
             return Evidence(**row)
 
     app.state.current_member = current
+    app.state.chatgpt = ChatGPT()
+    app.include_router(app.state.chatgpt.router(current))
     app.include_router(session_router(auth))
     app.include_router(history_router(coordinator, current))
     app.include_router(overview_router(coordinator, current))

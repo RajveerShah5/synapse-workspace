@@ -158,6 +158,7 @@ def session_router(engine):
                 text("DELETE FROM browser_sessions WHERE token_hash=:token"),
                 {"token": token_hash(request)},
             )
+        request.app.state.chatgpt.disconnect(request)
         response.delete_cookie(COOKIE, path="/api", httponly=True, samesite="strict")
         return {"ok": True}
 

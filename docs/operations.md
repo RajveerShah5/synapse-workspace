@@ -28,15 +28,30 @@ The model can misclassify a question. Inspect the trace for the selected checks,
 
 ## Optional GPT planning
 
-The native API disables GPT unless both server settings are present. `GET /api/ai` reports availability to the current signed-in member. It reveals neither the configured member nor the key. Availability indicates local configuration only. It cannot confirm a balance or model access.
+### Use a ChatGPT plan locally
+
+This connection follows [OpenAI’s local project guide](https://developers.openai.com/siwc/token-sharing-open-source). Use the native launcher on your own machine at [127.0.0.1](http://127.0.0.1:8010/#investigate). The Docker and hosted paths do not enable this flow. A hosted product needs its own approval.
+
+1. In [ChatGPT Settings → Usage](https://chatgpt.com/settings/usage), disable **Allow other apps to use credits after reaching your usage limit** to stay within your included allowance. Synapse cannot check that setting. The allowance is shared with other eligible tasks. You can set an app limit after connecting.
+2. Sign in with your local Synapse member key. Open **AI options → Continue with ChatGPT**, use your normal browser to sign in at OpenAI and allow **Use your ChatGPT plan**. Connect before typing a question because the redirect reloads the page.
+3. Select an available model and click **Run once with ChatGPT**. The server checks the selected model against the account catalog. The request includes `chatgpt_model` with the model slug and one of the two GPT modes described below. No API key is required. A failed plan request never retries with a billed key.
+4. **Disconnect** clears local tokens and requests revocation. Signing out of Synapse also requests revocation. If revocation fails, remove the app in ChatGPT settings. Reconnect after a server restart or a new Synapse session.
+
+The [loopback connection](../backend/synapse/chatgpt.py) uses PKCE, a single-use ten-minute state bound to the browser and Synapse session, and a signed OpenID identity. Only the installation ID, issued registration ID and a hash of the verified subject persist under `.local/chatgpt`. Each local member reuses one account registration. Access and refresh tokens stay in the server process. Avoid sharing the runtime directory, sign-in URLs or callback URLs. Keep access logging disabled. [Connection tests](../backend/tests/test_chatgpt.py) use synthetic identities and a simulated provider.
+
+### Separate API key option
+
+The native API disables the billed key option unless both server settings are present. `GET /api/ai` reports availability to the current signed-in member. It reveals neither the configured member nor the key. Availability indicates local configuration only. It cannot confirm a balance or model access.
 
 - Set `SYNAPSE_OPENAI_VIEWER` to one synthetic member such as `westhaven:ada` and provide `SYNAPSE_OPENAI_API_KEY` through the server process environment. Keep the key out of source files, browser settings and shared logs. Restart the native launcher to apply changes. Remove the settings and restart to disable access.
 - The configurable default is `SYNAPSE_OPENAI_MODEL=gpt-5.4`. It needs the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with [structured output](https://developers.openai.com/api/docs/guides/structured-outputs/) and low reasoning effort. The app does not reuse a ChatGPT session, the Codex login or a generic API key.
 - [API billing is separate from ChatGPT](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform). This feature cannot enforce a free-credit balance. Leave it disabled for a zero-spend deployment. No API key is required for the local tests.
 
-**Run once with GPT** requests planning with `gpt: "plan"` on `POST /api/investigate`. It sends only the question as user data. GPT can suggest checking dependencies and dated decisions. The application decides which checks to execute. Direct lookups and project calculations can skip OpenAI entirely.
+### What a run shares
 
-**Also let GPT select** uses `gpt: "plan_and_select"`. When passage selection applies, a second request contains the question and up to 12 authorized excerpts of at most 600 characters each. Follow-up questions can include the resolved issue number. Only use synthetic inputs. This option resets after submission. Pressing Enter or clicking **Investigate** always uses a local path. GPT and Ollama flags cannot be combined on the same request.
+**Run once with GPT** and **Run once with ChatGPT** request planning with `gpt: "plan"` on `POST /api/investigate`. It sends only the question as user data. GPT can suggest checking dependencies and dated decisions. The application decides which checks to execute. Direct lookups and project calculations can skip OpenAI entirely.
+
+Opting into excerpt selection uses `gpt: "plan_and_select"`. When passage selection applies, a second request contains the question and up to 12 authorized excerpts of at most 600 characters each. Follow-up questions can include the resolved issue number. Only use synthetic inputs. This option resets after submission. Pressing Enter or clicking **Investigate** always uses a local path. GPT and Ollama flags cannot be combined on the same request.
 
 The [adapter](../backend/synapse/models.py) sets `store: false`, sends no tools, and accepts only a typed plan or up to four validated passage indices. A failed plan falls back to built-in rules without retrying or sending passages. The trace shows attempted requests and available token counts. Cost is unknown when a call was attempted. Session and evidence checks still apply and GPT has no write permissions.
 

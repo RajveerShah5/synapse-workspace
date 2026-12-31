@@ -11,6 +11,7 @@ dependencies = [
     "onnxruntime>=1.22,<2",
     "numpy>=2.2,<3",
     "tokenizers>=0.22,<0.24",
+    "pyjwt[crypto]>=2.10,<3",
 ]
 
 [dependency-groups]

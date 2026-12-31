@@ -28,6 +28,7 @@ class Question(Input):
     context: Context | None = None
     question: str = Field(min_length=3, max_length=600)
     local_model: bool = False
+    chatgpt_model: str | None = Field(default=None, min_length=1, max_length=150)
     gpt: Literal["plan", "plan_and_select"] | None = None
     plan_with_model: bool = Field(default=False, strict=True)
 
@@ -91,12 +92,17 @@ def router(engine, coordinator, current):
     @api.post("/investigate")
     def investigate_request(request: Question, http: Request, viewer=member):
         gpt = None
+        if request.chatgpt_model is not None and not request.gpt:
+            raise HTTPException(422, "Choose how to use ChatGPT.")
         if request.gpt:
             if request.local_model or request.plan_with_model:
                 raise HTTPException(422, "Choose one AI provider.")
-            if not openai_enabled(viewer):
+            if request.chatgpt_model is not None:
+                gpt = http.app.state.chatgpt.access(http, request.chatgpt_model)
+            elif not openai_enabled(viewer):
                 raise HTTPException(403, "GPT is disabled for this member.")
-            gpt = GPT()
+            else:
+                gpt = GPT()
         # Model routing only sees the question. Keep the DB connection free during inference.
         plan, report = (
             propose(request.question, gpt)
@@ -132,6 +138,10 @@ def router(engine, coordinator, current):
                 trace["steps"].insert(0, "Used a direct lookup without model planning")
         if gpt:
             trace = result["trace"]
+            if request.chatgpt_model:
+                trace["chatgpt_plan"] = True
+                if gpt.plan_error:
+                    trace["chatgpt_error"] = gpt.plan_error
             trace["openai_attempts"] = gpt.attempts
             if gpt.attempts:
                 trace["external_cost_usd"] = None

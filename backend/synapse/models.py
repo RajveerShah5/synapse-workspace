@@ -104,9 +104,13 @@ class GPT(ReadModel):
 
     provider = "openai"
 
-    def __init__(self):
+    def __init__(self, *, plan_token=None, model=None):
+        if (model is not None) != (plan_token is not None):
+            raise ValueError("ChatGPT requires both a session and model")
+        self.plan_token = plan_token
+        self.plan_error = None
         self.attempts = 0
-        self.model = os.getenv("SYNAPSE_OPENAI_MODEL", "gpt-5.4")
+        self.model = model or os.getenv("SYNAPSE_OPENAI_MODEL", "gpt-5.4")
 
     def choose(self, question, passages):
         return super().choose(question, [s[:600] for s in passages[:12]])
@@ -128,6 +132,18 @@ class GPT(ReadModel):
                 }
             },
         }
+        if self.plan_token is not None:
+            del data["max_output_tokens"], data["reasoning"]
+            data["stream"] = True
+            data["input"] = [
+                {
+                    "role": "user",
+                    "content": [{"type": "input_text", "text": data["input"]}],
+                }
+            ]
+            token = self.plan_token
+        else:
+            token = os.environ["SYNAPSE_OPENAI_API_KEY"].strip()
         client = HTTPSConnection("api.openai.com", timeout=20)
         self.attempts += 1
         try:
@@ -137,19 +153,27 @@ class GPT(ReadModel):
                 json.dumps(data),
                 {
                     "Content-Type": "application/json",
-                    "Authorization": "Bearer "
-                    + os.environ["SYNAPSE_OPENAI_API_KEY"].strip(),
+                    "Authorization": "Bearer " + token,
                 },
             )
             response = client.getresponse()
             if response.status != 200:
+                if self.plan_token is not None:
+                    self.plan_error = {
+                        401: "reconnect",
+                        403: "reconnect",
+                        429: "limit",
+                    }.get(response.status, "unavailable")
                 raise OSError("OpenAI request failed")
-            raw = response.read(65537)
+            if self.plan_token is not None:
+                result = self._completed(response)
+            else:
+                raw = response.read(65537)
+                if len(raw) > 65536:
+                    raise ValueError("Oversize response")
+                result = json.loads(raw)
         finally:
             client.close()
-        if len(raw) > 65536:
-            raise ValueError("Oversize response")
-        result = json.loads(raw)
         if not isinstance(result, dict) or result.get("status") != "completed":
             raise ValueError("Incomplete response")
         messages = [m for m in result["output"] if m["type"] == "message"]
@@ -164,3 +188,27 @@ class GPT(ReadModel):
             "input_tokens": int(result["usage"]["input_tokens"]),
             "output_tokens": int(result["usage"]["output_tokens"]),
         }
+
+    def _completed(self, response):
+        remaining = 1024 * 1024
+        while remaining > 0:
+            line = response.readline(min(65537, remaining))
+            if not line or len(line) > 65536:
+                break
+            remaining -= len(line)
+            if not line.startswith(b"data:"):
+                continue
+            event = json.loads(line[5:])
+            kind = event["type"]
+            if kind == "response.completed":
+                return event["response"]
+            if kind in ("response.failed", "error", "response.incomplete"):
+                error = event.get("response", {}).get("error") or event
+                code = error.get("code") if isinstance(error, dict) else None
+                self.plan_error = (
+                    "limit"
+                    if code == "subscription_sharing_usage_limit_exceeded"
+                    else "unavailable"
+                )
+                break
+        raise ValueError("ChatGPT stream did not complete")

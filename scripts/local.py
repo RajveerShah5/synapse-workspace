@@ -170,6 +170,7 @@ def main():
         run(PYTHON, "-m", "synapse.sync", *extra, env=dict(env, INGEST_PASSWORD=ingest))
         return
     if args.command == "serve":
+        env["SYNAPSE_CHATGPT_DIR"] = str(STATE / "chatgpt")
         env.pop("INGEST_PASSWORD", None)
         env.pop("WORKER_PASSWORD", None)
         if not (ROOT / "frontend/dist/index.html").exists():

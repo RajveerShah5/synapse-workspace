@@ -1,3 +1,4 @@
+import { ChatGPT, Usage } from "./ChatGPT";
 import { useEffect, useState, useRef } from "react";
 import { request, type Evidence } from "./client";
 import { Questions, Snapshot, type Analysis } from "./Insights";
@@ -26,6 +27,8 @@ type Answer = {
     retrieval_ms: number;
     total_ms: number;
     openai_attempts?: number;
+    chatgpt_plan?: boolean;
+    chatgpt_error?: string;
     planning?: {
       mode: string;
       ms: number;
@@ -139,6 +142,9 @@ function Brief({
       <div className="answer-main">
         {data.trace.openai_attempts !== undefined && (
           <p className="gpt-result" role="status">
+            {data.trace.chatgpt_plan && data.trace.openai_attempts > 0
+              ? "ChatGPT plan · "
+              : ""}
             {data.trace.openai_attempts === 0
               ? "Handled locally. No GPT request was needed."
               : planning?.mode === "fallback"
@@ -148,6 +154,17 @@ function Brief({
                   : model
                     ? "GPT planned the checks and reviewed excerpts."
                     : "GPT planned the checks from your question."}
+            {data.trace.chatgpt_error && (
+              <>
+                {" "}
+                {data.trace.chatgpt_error === "limit"
+                  ? "Usage limit reached. Try again later."
+                  : data.trace.chatgpt_error === "reconnect"
+                    ? "Disconnect and sign in again."
+                    : "Plan usage unavailable."}{" "}
+                <Usage />
+              </>
+            )}
           </p>
         )}
         {data.analysis && <Snapshot data={data.analysis} />}
@@ -296,8 +313,13 @@ function Brief({
           )}
           {data.trace.openai_attempts ? (
             <p>
-              OpenAI API · {data.trace.openai_attempts} attempted · Check API
-              billing for cost
+              {data.trace.chatgpt_plan ? "ChatGPT plan" : "OpenAI API"} ·{" "}
+              {data.trace.openai_attempts} attempted ·{" "}
+              {data.trace.chatgpt_plan ? (
+                <Usage />
+              ) : (
+                "Check API billing for cost"
+              )}
             </p>
           ) : (
             <p>Local inference · $0 provider fees</p>
@@ -349,9 +371,13 @@ export function Investigation({ items, onDraft }: Props) {
         ? "Who is affected by the Atlas renewal policy?"
         : "";
   const [question, setQuestion] = useState(sample);
-  const [options, setOptions] = useState(false);
+  const [options, setOptions] = useState(() =>
+    new URLSearchParams(location.search).has("chatgpt"),
+  );
   const [gptReady, setGptReady] = useState(false);
-  const [shareExcerpts, setShareExcerpts] = useState(false);
+  const [shareExcerpts, setShareExcerpts] = useState<"plan" | "api" | null>(
+    null,
+  );
   useEffect(() => {
     request<{ openai: boolean }>("ai")
       .then((r) => setGptReady(r.openai))
@@ -366,9 +392,13 @@ export function Investigation({ items, onDraft }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const draftKey = useRef(crypto.randomUUID());
-  async function run(prompt = question, gpt?: "plan" | "plan_and_select") {
+  async function run(
+    prompt = question,
+    gpt?: "plan" | "plan_and_select",
+    chatgpt_model?: string,
+  ) {
     if (busy || prompt.trim().length < 3) return;
-    setShareExcerpts(false);
+    setShareExcerpts(null);
     setQuestion(prompt);
     setBusy(true);
     setError("");
@@ -381,6 +411,7 @@ export function Investigation({ items, onDraft }: Props) {
         local_model: !gpt && local,
         plan_with_model: !gpt && plan,
         gpt,
+        chatgpt_model,
         context: topic ? { id: topic.id, revision: topic.revision } : undefined,
       });
       setAnswer(result);
@@ -427,7 +458,7 @@ export function Investigation({ items, onDraft }: Props) {
           aria-controls="model-options"
           onClick={() => {
             setOptions(!options);
-            setShareExcerpts(false);
+            setShareExcerpts(null);
           }}
         >
           <Icon name="network" size={16} /> AI options
@@ -466,7 +497,7 @@ export function Investigation({ items, onDraft }: Props) {
             placeholder="Ask about an issue or customer…"
             value={question}
             onChange={(e) => {
-              setShareExcerpts(false);
+              setShareExcerpts(null);
               setQuestion(e.target.value);
             }}
           />
@@ -494,43 +525,51 @@ export function Investigation({ items, onDraft }: Props) {
             />{" "}
             Select passages with local Ollama
           </label>
-          <div className="gpt-options">
-            <strong>GPT via OpenAI</strong>
-            {gptReady ? (
-              <>
-                <p>
-                  Run once with GPT sends your question to OpenAI for planning.
-                  API charges may apply. The regular Investigate button stays
-                  local.
-                </p>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={shareExcerpts}
-                    onChange={(e) => setShareExcerpts(e.target.checked)}
-                  />
-                  Also let GPT select from up to 12 source excerpts
-                </label>
-                <button
-                  type="button"
-                  className="primary"
-                  disabled={busy || question.trim().length < 3}
-                  onClick={() =>
-                    void run(
-                      question,
-                      shareExcerpts ? "plan_and_select" : "plan",
-                    )
-                  }
-                >
-                  Run once with GPT
-                </button>
-              </>
-            ) : (
+          <ChatGPT
+            disabled={busy || question.trim().length < 3}
+            share={shareExcerpts === "plan"}
+            setShare={(allow) => setShareExcerpts(allow ? "plan" : null)}
+            run={(model) =>
+              void run(
+                question,
+                shareExcerpts === "plan" ? "plan_and_select" : "plan",
+                model,
+              )
+            }
+          />
+          {gptReady && (
+            <div className="gpt-options">
+              <strong>GPT via separately billed API</strong>
               <p>
-                Off for this account. Your questions and evidence stay local.
+                Run once with GPT sends your question to OpenAI for planning.
+                API charges may apply. The regular Investigate button stays
+                local.
               </p>
-            )}
-          </div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={shareExcerpts === "api"}
+                  onChange={(e) =>
+                    setShareExcerpts(e.target.checked ? "api" : null)
+                  }
+                />
+                Also let GPT select from up to 12 source excerpts
+              </label>
+              <button
+                type="button"
+                className="primary"
+                disabled={busy || question.trim().length < 3}
+                onClick={() =>
+                  void run(
+                    question,
+                    shareExcerpts === "api" ? "plan_and_select" : "plan",
+                  )
+                }
+              >
+                Run once with GPT
+              </button>
+            </div>
+          )}
         </div>
       </form>
       <Questions
@@ -540,7 +579,7 @@ export function Investigation({ items, onDraft }: Props) {
         busy={busy}
         restore={(q) => {
           setTopic(items.find((x) => x.id === q.topic));
-          setShareExcerpts(false);
+          setShareExcerpts(null);
           setQuestion(q.question);
           setAnswer(undefined);
           document.querySelector("textarea")?.focus();

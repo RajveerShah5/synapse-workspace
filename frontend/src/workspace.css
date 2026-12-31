@@ -525,3 +525,35 @@ div.review {
   font-size: 13px;
   padding: 8px 12px;
 }
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gpt-options .plan-signin {
+  background: #111;
+  color: white;
+  border-radius: 22px;
+  padding: 11px 18px;
+  font-weight: 500;
+  font-size: 14px;
+}
+.gpt-options select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.plan-welcome {
+  width: min(380px, 90vw);
+  padding: 24px;
+  border: none;
+  border-radius: 14px;
+}
+.plan-welcome button {
+  margin-left: 16px;
+}
+.plan-welcome::backdrop {
+  background: #14233266;
+}

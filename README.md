@@ -109,7 +109,7 @@ Run `python3 scripts/check_session.py --model` with the API and Ollama running t
 
 ### Optional GPT planning
 
-Open **Investigate → AI options** to see whether GPT is available to your member. The native server disables it by default. **Run once with GPT** sends the question to OpenAI. A separate checkbox permits sending selected excerpts for that run. Regular searches, examples and Ollama stay local. [Setup, data boundaries and testing](docs/operations.md#optional-gpt-planning)
+For a personal local installation, open **Investigate → AI options → Continue with ChatGPT**. Check [ChatGPT usage settings](https://chatgpt.com/settings/usage) and turn off app credit overages before using your included allowance. Approve plan use, choose a model and select **Run once with ChatGPT**. The question goes to OpenAI. Sharing excerpts requires a separate checkbox for that run. Regular searches, examples and Ollama stay local. The separately billed API option is disabled by default. [Setup, data boundaries and testing](docs/operations.md#optional-gpt-planning)
 
 ## Verification
 
