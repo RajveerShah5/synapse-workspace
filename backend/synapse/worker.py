@@ -144,14 +144,23 @@ def tick(engine):
     return True
 
 
+def expire(engine):
+    with engine.begin() as conn:
+        conn.execute(text("SELECT public.expire_workspace_data()"))
+
+
 if __name__ == "__main__":
     engine = workflow_database(worker=True)
     next_pulse = 0
+    cleanup = 0
     while True:
         try:
             if time.monotonic() >= next_pulse:
                 heartbeat(engine)
                 next_pulse = time.monotonic() + 5
+            if time.monotonic() >= cleanup:
+                expire(engine)
+                cleanup = time.monotonic() + 3600
             if not tick(engine):
                 time.sleep(1)
         except SQLAlchemyError as exc:

@@ -20,6 +20,7 @@ RULES = {
     "missing": "Unassigned work",
     "risk": "Unconfirmed cause",
     "handoff": "Ownership changes",
+    "policy": "Different decisions",
 }
 
 
@@ -154,6 +155,31 @@ def overview(conn, viewer):
                 {name for entry in records for name in entry["contacts"]}
             ),
         }
+        policies = [r for r in records if r["decisions"]]
+        if (
+            len(policies) > 1
+            and len({d for r in policies for d in r["decisions"]}) > 1
+            and not settings["policy"]["control"]["enabled"]
+        ):
+            first = policies[0]
+            alerts.append(
+                {
+                    "rule": "policy",
+                    "label": RULES["policy"],
+                    "source": first["id"],
+                    "revision": first["revision"],
+                    "title": case + " · compare current decisions",
+                    "next": "Review the different instructions in "
+                    + ", ".join(r["title"] for r in policies)
+                    + ".",
+                    "case_name": case,
+                    "control": control(
+                        "acknowledge",
+                        "policy",
+                        [(r["id"], r["revision"]) for r in policies],
+                    ),
+                }
+            )
         approval = control("approve", summary, records)
         for entry in records:
             entry["read"] = control("read", entry["id"], entry["revision"])

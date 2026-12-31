@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from itertools import pairwise
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 
 
 class Fact(BaseModel):
@@ -20,17 +20,31 @@ class Fact(BaseModel):
     valid_from: str | None = None
     valid_to: str | None = None
 
+    @computed_field
+    @property
+    def canonical(self) -> str:
+        return canonical(self.predicate, self.object)
+
 
 # Small curated alias directory. A query can only resolve names mentioned in visible records.
 ALIASES = {
     "Acme": ("Acme", "Acme Corp", "Acme Corporation"),
-    "Lumen": ("Lumen",),
+    "Lumen": ("Lumen", "Lumen Labs"),
     "Beacon": ("Beacon",),
 }
 MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 TRANSFER = re.compile(
     r"([A-Z][\w-]*) took ownership from ([A-Z][\w-]*) on (" + MONTH + r" \d{1,2})\b"
 )
+
+
+def canonical(predicate, value):
+    cleaned = " ".join(value.split())
+    if predicate == "mentions customer":
+        for name, aliases in ALIASES.items():
+            if any(alias.casefold() == cleaned.casefold() for alias in aliases):
+                return name
+    return cleaned
 
 
 def date_in(value: str, year: int) -> str | None:
@@ -70,7 +84,7 @@ def extract(
                 start=span[0],
                 end=span[1],
                 **kwargs,
-            ).model_dump()
+            ).model_dump(exclude={"canonical"})
         )
 
     add(

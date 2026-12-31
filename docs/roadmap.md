@@ -37,6 +37,9 @@ The local, synthetic MVP covers milestones 0 through 7. See [ingestion](ingestio
 | Meeting preparation | Save and reopen a cited private agenda. Reject a stale version and withhold previous selections after a grant change. |
 | GitHub reader | Import four synthetic issues from a live private GitHub repository via the CLI, verify one edit and replay. Exercise pagination, retry, access loss and expiry in contract tests. |
 | Integration controls | Persist per-member exclusions. Confirm filtered retrieval, redacted workflows and stale dispatch without a sandbox comment. |
+| Cross-source workflows | Compare two revenue periods, inspect differing policies, preserve aliases, exclude a source and check a second member with fewer grants. |
+| Personal memory | Save, rate and clear prompts. Suppress stale or inaccessible references. Exercise worker expiry. |
+| Connector Lab | Ingest one verified synthetic Drive snapshot. Test raw Drive and Slack responses and signed event delivery locally. |
 | Native launcher | Start the server and worker together, check duplicate launch handling, shut down and restart. |
 | Planning and time | Check optional local model routing and fallback, resolve a named project, traverse a chain, flag cycles, compare tickets and check dated ownership and superseding decisions. |
 | Private reviews | Acknowledge alerts, mute a category, approve a specific report and persist onboarding progress. Hide inaccessible evidence and reject stale updates. |
@@ -50,5 +53,5 @@ See [operations](operations.md) for the measured scope and reproduction commands
 1. Validate the GitHub App device flow and token rotation against GitHub. Verify identity mapping and upstream permission reconciliation before private data.
 2. Establish retention and purge policies and expand the local restore drill for revisions, embeddings, sessions, audit events and workflow payloads. Verify hosted authentication, secret isolation and access controls independently.
 3. Expand the benchmark to independently authored stories, ambiguous references and conflicting reports. Measure extraction F1 and answer coverage before increasing graph complexity.
-4. Validate a second upstream reader, incremental authorization, scheduled refresh and provider-specific throttling. Keep any changes to model settings or retrieval weights reviewable through regression reports.
-5. Test full-corpus retrieval and dashboards under realistic load. Validate production monitoring, deployment rollback and incident response. Require a separate decision before enabling any outbound provider writes.
+4. Validate live Slack delivery and direct Drive polling, incremental authorization, token renewal and provider-specific throttling. Keep any changes to model settings or retrieval weights reviewable through regression reports.
+5. Extend the repeated-topic search run to diverse full documents and concurrent dashboards. Validate production monitoring, deployment rollback and incident response. Require a separate decision before enabling any outbound provider writes.

@@ -7,6 +7,7 @@ from time import perf_counter
 from fastapi import HTTPException
 from sqlalchemy import text
 
+from synapse.business import IMPACT, REVENUE, business
 from synapse.intelligence import investigate
 from synapse.knowledge import active, date_in
 from synapse.planning import next_check
@@ -95,10 +96,20 @@ def decisions(conn, viewer, question, numbers):
     return rows, findings
 
 
+def is_project_review(question, context):
+    return (
+        not context
+        and not ISSUE.search(question)
+        and bool(REVENUE.search(question) or IMPACT.search(question))
+    )
+
+
 def execute(conn, viewer, question, selector=None, context=None, plan=None):
     start = perf_counter()
     steps = []
     numbers = list(dict.fromkeys(ISSUE.findall(question)))
+    if is_project_review(question, context):
+        return business(conn, viewer, question)
     if not numbers and context:
         numbers = [resolve_context(conn, viewer.org, context)]
         question += f" #{numbers[0]}"
@@ -246,6 +257,28 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
         warnings.append("Reached the six-issue limit. Narrow the question to continue.")
     if walk and sources and not any("depends on" in f["label"] for f in findings):
         warnings.append("No explicit dependency links were available.")
+    # Only retry speculative model routing. Explicit issue and decision questions
+    # must continue to abstain when their exact evidence is unavailable.
+    if (
+        plan
+        and not findings
+        and not context
+        and not visited
+        and not DECISION.search(question)
+        and not DEPENDENCY.search(question)
+    ):
+        fallback = investigate(conn, viewer, question)
+        fallback["can_draft"] = False
+        fallback["recommendation"] = None
+        fallback["uncertainty"].insert(
+            0,
+            "The suggested checks had no supporting records. Review related evidence below.",
+        )
+        fallback["trace"]["steps"] = steps + [
+            "Retried once with permission-filtered text and semantic retrieval"
+        ]
+        fallback["trace"]["total_ms"] = round((perf_counter() - start) * 1000, 2)
+        return fallback
     ms = round((perf_counter() - start) * 1000, 2)
     return {
         "findings": findings,

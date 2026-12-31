@@ -57,5 +57,32 @@
         "New engineer"
       ]
     ]
+  },
+  {
+    "id": "summit",
+    "name": "Summit",
+    "members": [
+      [
+        "lee",
+        "Lee Kim",
+        "Operations lead"
+      ],
+      [
+        "kai",
+        "Kai Wu",
+        "Support analyst"
+      ]
+    ]
+  },
+  {
+    "id": "intake",
+    "name": "Connector Lab",
+    "members": [
+      [
+        "reviewer",
+        "Lab Reviewer",
+        "Integration reviewer"
+      ]
+    ]
   }
 ]

@@ -7,7 +7,7 @@ type Provider = Evidence["provider"];
 export type Health = {
   provider: Provider;
   status: "ready" | "pending" | "partial" | "failed";
-  mode: "recording" | "repository";
+  mode: "recording" | "repository" | "sandbox";
   included: boolean;
   expired: boolean;
   last_success_at: string | null;
@@ -19,7 +19,16 @@ export const labels = {
   partial: "More pages",
   failed: "Sync failed",
 };
-export const sources = { slack: "Slack", github: "GitHub" };
+export const sources = {
+  slack: "Slack",
+  github: "GitHub",
+  drive: "Google Drive",
+  calendar: "Calendar",
+  gmail: "Gmail",
+  ledger: "Ledger",
+  jira: "Jira",
+  notion: "Notion",
+};
 
 function time(value: string | null) {
   return value
@@ -36,7 +45,7 @@ function time(value: string | null) {
 
 function recovery(source: Health) {
   if (source.expired)
-    return "This snapshot is over 15 minutes old. Run a complete repository sync to make evidence available again.";
+    return "This snapshot is over 15 minutes old. Run a complete source sync to make evidence available again.";
   if (source.status === "ready") return null;
   if (source.status === "partial")
     return "Only part of the recording has loaded. Resume the import to make these records available.";
@@ -44,7 +53,7 @@ function recovery(source: Health) {
     return "The import is unfinished. Records stay hidden until the source is ready.";
   return source.mode === "recording"
     ? "The last page failed. Verify the recording and retry from the saved checkpoint."
-    : "The repository could not be refreshed. Verify repository access and retry the import.";
+    : "The source could not be refreshed. Verify access and retry the import.";
 }
 
 function Operations() {
@@ -175,7 +184,9 @@ export function Integrations({
             <p>
               {s.mode === "recording"
                 ? "Synthetic recording"
-                : "Private GitHub sandbox"}{" "}
+                : s.mode === "sandbox"
+                  ? "Private connector sandbox"
+                  : "Private GitHub sandbox"}{" "}
               · Read only
             </p>
             <dl>

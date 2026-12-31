@@ -1,10 +1,16 @@
 name: Synapse
-on: [push, pull_request]
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
   checks:
+    if: vars.SYNAPSE_ENABLE_HOSTED_CI == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -22,6 +28,7 @@ jobs:
       - run: python3 scripts/local.py test
       - run: python3 scripts/local.py benchmark --check
       - run: python3 scripts/local.py scale --records 2000 --requests 48 --concurrency 4
+      - run: python3 scripts/local.py scale --semantic --records 2000
       - run: npm ci --prefix frontend --ignore-scripts && npm run build --prefix frontend
       - name: Check synthetic viewers in Chromium
         run: |
@@ -39,11 +46,14 @@ jobs:
           uv run --with playwright==1.58.0 python scripts/check_meetings.py
           uv run --with playwright==1.58.0 python scripts/check_integrations.py
           uv run --with playwright==1.58.0 python scripts/check_overview.py
+          uv run --with playwright==1.58.0 python scripts/check_summit.py
           uv run --with playwright==1.58.0 python scripts/check_workflow.py
       - if: always()
         run: python3 scripts/local.py stop
   compose:
+    if: vars.SYNAPSE_ENABLE_HOSTED_CI == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Start disposable containers and verify the API

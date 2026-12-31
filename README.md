@@ -12,6 +12,12 @@ Choose **Or open a .key file**. Press **⌘⇧G** in the file picker and paste t
 
 [Knowledge explorer](docs/screens/knowledge.png) · [Private meeting agenda](docs/screens/meetings.png) · [Integration settings](docs/screens/integrations.png)
 
+### Investigate a revenue change across eight sources
+
+Open [Investigate](http://127.0.0.1:8010/#investigate) with `.local/summit_lee.key` or Docker's `SYNAPSE_KEY_SUMMIT_LEE`. Ask “Why did Atlas revenue change?” Compare the two monthly totals and the conflicting renewal policies. Save and rate a question, then try `.local/summit_kai.key` in a separate browser profile. Kai cannot see the ledger or email. [Walkthrough and connector coverage](docs/summit.md) · [Private lab setup](docs/ingestion.md#connector-lab) · [Phone view](docs/screens/summit-phone.png)
+
+![Atlas revenue comparison with eight synthetic sources](docs/screens/summit.png)
+
 ### Try the Aurora launch investigation
 
 Open [Overview](http://127.0.0.1:8010/#overview) with `.local/solstice_riley.key`. Choose a blocked-work alert, inspect the project status report and try the private onboarding checklist. In **Investigate**, ask “What blocks #451 and what was decided?” Expand the trace to follow three tickets and a Slack decision. Select **Follow up on #451**, then ask “Who owned it on March 19?” Compare the answer with the current owner. Try the same investigation as `.local/solstice_sam.key` in another browser profile to see what happens when a dependency is inaccessible.
@@ -36,7 +42,7 @@ docker compose run --rm bootstrap python -m synapse.sync
 
 For Docker, paste the value of `SYNAPSE_KEY_NORTHSTAR_MAYA` from the generated `.env` file into the access key field. Native and Docker keys are separate. Open [Synapse](http://127.0.0.1:8010), [workflows](http://127.0.0.1:8010/#workflows) or the [API reference](http://127.0.0.1:8010/docs). Stop with `docker compose down`. Set `SYNAPSE_PORT` if 8010 is occupied.
 
-**Use only synthetic data on loopback.** Each browser session is bound to a member. All writes stay in PostgreSQL. Slack and GitHub recordings work offline after setup. The [optional GitHub reader](docs/ingestion.md#private-github-sandbox) is disabled until explicitly invoked. No external account or subscription is required for the demo. For Aurora in Docker, use the generated `SYNAPSE_KEY_SOLSTICE_RILEY` instead.
+**Use only synthetic data on loopback.** Each browser session is bound to a member. Reviewed workflow writes stay in the local PostgreSQL sandbox. Slack and GitHub recordings work offline after setup. The [optional GitHub reader](docs/ingestion.md#private-github-sandbox) is disabled until explicitly invoked. No external account or subscription is required for the demo. For Aurora in Docker, use the generated `SYNAPSE_KEY_SOLSTICE_RILEY` instead.
 
 ### Five-minute walkthrough
 
@@ -82,6 +88,8 @@ Rotate a native member key with `python3 scripts/local.py rotate --viewer norths
 | meridian:maya | 1 | 1 | Different tenant with overlapping IDs |
 | solstice:riley | 4 | 4 | All three launch issues and the decision log |
 | solstice:sam | 3 | 3 | Decision log and first two issues only |
+| summit:lee | 8 | 8 | All Atlas recordings |
+| summit:kai | 6 | 6 | No ledger or email |
 
 The launcher initializes its own Unix-socket PostgreSQL cluster and caches the checked model files in `.local/`. Data persists across restarts. Stop the worker and API processes with Ctrl+C, then run `python3 scripts/local.py stop`. Rebuild after frontend changes.
 
@@ -107,11 +115,13 @@ uv run --with playwright==1.58.0 python scripts/check_explorer.py
 uv run --with playwright==1.58.0 python scripts/check_meetings.py
 uv run --with playwright==1.58.0 python scripts/check_integrations.py
 uv run --with playwright==1.58.0 python scripts/check_overview.py
+uv run --with playwright==1.58.0 python scripts/check_summit.py
 uv run --with playwright==1.58.0 python scripts/check_workflow.py
 python3 scripts/local.py scale --records 2000 --requests 48 --concurrency 4
+python3 scripts/local.py scale --semantic --records 2000
 ```
 
-The first command creates and drops isolated test databases. The second compares development ranking metrics with the saved baseline. Browser checks use the running native server and synthetic test accounts after sync. The meeting check saves a two-item agenda for Maya. The integrations check temporarily excludes GitHub for Noah and restores it. The overview check expects a fresh Riley profile and exercises acknowledgements, preferences, signoff and reading progress. The workflow check needs a worker and creates one synthetic comment. [CI](.github/workflows/ci.yml) covers both native checks and a Compose smoke test.
+The first command creates and drops isolated test databases. The second compares development ranking metrics with the saved baseline. Browser checks use the running native server and synthetic test accounts after sync. The meeting check saves a two-item agenda for Maya. The integrations check temporarily excludes GitHub for Noah and restores it. The overview check expects a fresh Riley profile and exercises acknowledgements, preferences, signoff and reading progress. The workflow check needs a worker and creates one synthetic comment. The [CI workflow](.github/workflows/ci.yml) covers native checks and a Compose smoke test. Hosted jobs are opt-in and require both Actions and the repository variable `SYNAPSE_ENABLE_HOSTED_CI=true`. They are disabled in the private project to avoid runner charges. The [search load report](docs/operations.md#semantic-search-under-load) describes the separate 100,000-record tests.
 
 ## Technical guide
 

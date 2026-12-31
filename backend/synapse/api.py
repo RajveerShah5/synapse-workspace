@@ -4,7 +4,6 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter
-from typing import Literal
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -18,7 +17,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from synapse.auth import identity, session_database, session_router
 from synapse.briefings import briefing_router
 from synapse.db import Viewer, authorized, database, workflow_database
-from synapse.integrations import sources_router
+from synapse.history import history_router
+from synapse.integrations import Provider, sources_router
 from synapse.knowledge import Fact
 from synapse.monitoring import monitor_router
 from synapse.overview import overview_router
@@ -34,7 +34,7 @@ class Profile(BaseModel):
 
 class Evidence(BaseModel):
     id: str
-    provider: Literal["slack", "github"]
+    provider: Provider
     external_id: str
     case_name: str
     source_uri: str
@@ -178,6 +178,7 @@ def create_app() -> FastAPI:
 
     app.state.current_member = current
     app.include_router(session_router(auth))
+    app.include_router(history_router(coordinator, current))
     app.include_router(overview_router(coordinator, current))
     app.include_router(monitor_router(coordinator, current))
     app.include_router(sources_router(engine, coordinator, current))

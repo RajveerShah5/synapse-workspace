@@ -111,7 +111,9 @@ def initial_import() -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--org")
-    parser.add_argument("--provider", choices=["slack", "github"])
+    parser.add_argument(
+        "--provider", choices=sorted({s.provider for s in recordings()})
+    )
     parser.add_argument("--page-size", type=int, default=3)
     parser.add_argument("--one-page", action="store_true")
     args = parser.parse_args()

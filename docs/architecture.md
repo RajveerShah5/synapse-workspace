@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     Identities[Synthetic identities] --> Bootstrap[Admin bootstrap]
-    Files[Slack and GitHub recordings] --> Adapters[Source adapters]
+    Files[Eight synthetic source formats] --> Adapters[Source adapters]
     Adapters --> Import[Ingestion role]
     Import --> DB
     Migration[Alembic] --> Bootstrap
@@ -50,6 +50,7 @@ The admin process prepares one dedicated synthetic cluster. It creates authentic
 | run_events | State transitions, revision digests, actors and timestamps |
 | catalog_terms | Lexemes per immutable revision. Reader access depends on visibility of the underlying version. |
 | review_events | Member-scoped signoff, reading, mute and acknowledgement history indexed by content fingerprint. |
+| saved_questions | Private prompt, selected context, revision map and answer rating. Entries expire after 30 days. |
 | worker_heartbeat | One timestamp shared by workers. No organization or task details. |
 | sandbox_comments | One synthetic receipt per operation, with a unique run ID |
 

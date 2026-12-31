@@ -105,6 +105,16 @@ class GitHub(Recording):
         )
 
 
+@dataclass(kw_only=True)
+class Snapshot(Recording):
+    provider: str
+
+    def normalize(self, raw):
+        from synapse.connectors.workspace import normalize
+
+        return normalize(self.org, self.provider, raw)
+
+
 def recordings() -> list[Recording]:
     feeds = []
     for adapter in (Slack, GitHub):
@@ -112,4 +122,14 @@ def recordings() -> list[Recording]:
             org = history.name.split(".")[0]
             updates = history.with_suffix(".changes.jsonl")
             feeds.append(adapter(org, history, updates if updates.exists() else None))
+    for provider in ("drive", "calendar", "gmail", "jira", "notion", "ledger"):
+        for history in sorted(SOURCES.glob(f"*.{provider}.jsonl")):
+            updates = history.with_suffix(".changes.jsonl")
+            feed = Snapshot(
+                history.name.split(".")[0],
+                history,
+                updates if updates.exists() else None,
+                provider=provider,
+            )
+            feeds.append(feed)
     return feeds

@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { request, type Evidence } from "./client";
+import { Questions, Snapshot, type Analysis } from "./Insights";
 import { Icon, Source } from "./icons";
 
 type Result = Evidence & { score: number };
@@ -14,6 +15,7 @@ type Finding = {
 };
 type Answer = {
   findings: Finding[];
+  analysis?: Analysis;
   sources: Result[];
   uncertainty: string[];
   can_draft: boolean;
@@ -134,6 +136,7 @@ function Brief({
   return (
     <div className="brief">
       <div>
+        {data.analysis && <Snapshot data={data.analysis} />}
         {data.uncertainty.length > 0 && (
           <div className="caution">{data.uncertainty.join(" ")}</div>
         )}
@@ -147,7 +150,8 @@ function Brief({
             ))}
           </div>
         )}
-        {data.trace.retrieval === "read-only plan" && notes.length > 0 ? (
+        {(data.trace.retrieval === "read-only plan" || data.analysis) &&
+        notes.length > 0 ? (
           <div className="findings plan-groups">
             {data.sources.map((s) => {
               const claims = notes.filter((f) => f.source === s.id);
@@ -249,7 +253,9 @@ function Brief({
               ? "Full text + " + data.trace.embedding + " + graph"
               : data.trace.retrieval === "read-only plan"
                 ? "Planned issue and decision checks"
-                : "Direct issue lookup"}{" "}
+                : data.analysis
+                  ? "Project records and policy checks"
+                  : "Direct issue lookup"}{" "}
             · {data.trace.retrieval_ms} ms
           </p>
           <ol>
@@ -295,12 +301,17 @@ export function Investigation({ items, onDraft }: Props) {
       x.location === "#customer-support",
   )
     ? "Acme’s Salesforce sync failed again. What happened last time and who owns the issue?"
-    : "";
+    : items.some((x) => x.id === "atlas-ledger")
+      ? "Why did Atlas revenue change?"
+      : items.some((x) => x.id === "atlas-721")
+        ? "Who is affected by the Atlas renewal policy?"
+        : "";
   const [question, setQuestion] = useState(sample);
   const [local, setLocal] = useState(false);
   const [plan, setPlan] = useState(false);
   const [answer, setAnswer] = useState<Answer>();
   const [topic, setTopic] = useState<Evidence>();
+  const [previous, setPrevious] = useState<string>();
   const [asked, setAsked] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -311,6 +322,7 @@ export function Investigation({ items, onDraft }: Props) {
     setError("");
     setAnswer(undefined);
     setAsked(question);
+    setPrevious(topic?.id);
     try {
       const result = await request<Answer>("investigate", {
         question,
@@ -402,6 +414,18 @@ export function Investigation({ items, onDraft }: Props) {
           </label>
         </div>
       </form>
+      <Questions
+        question={asked}
+        topic={previous}
+        sources={answer?.sources ?? []}
+        busy={busy}
+        restore={(q) => {
+          setTopic(items.find((x) => x.id === q.topic));
+          setQuestion(q.question);
+          setAnswer(undefined);
+          document.querySelector("textarea")?.focus();
+        }}
+      />
       {topic && (
         <div className="row follow">
           Following up on {topic.title}

@@ -15,11 +15,17 @@ const categories: Record<string, string> = {
   tracks: "Issue",
 };
 const groups = ["Customer", "Project", "Issue", "Team", "Service", "Person"];
-type Entity = { key: string; name: string; group: string; docs: Set<string> };
+type Entity = {
+  key: string;
+  name: string;
+  group: string;
+  aliases: Set<string>;
+  docs: Set<string>;
+};
 
 function entity(f: Fact) {
   const group = categories[f.predicate];
-  return group ? group + "-" + f.object.toLowerCase() : "";
+  return group ? group + "-" + (f.canonical || f.object).toLowerCase() : "";
 }
 
 function directory(items: Evidence[]) {
@@ -32,9 +38,12 @@ function directory(items: Evidence[]) {
       const node = nodes.get(key) ?? {
         key,
         group,
-        name: f.object === "salesforce" ? "Salesforce" : f.object,
+        name:
+          f.object === "salesforce" ? "Salesforce" : f.canonical || f.object,
+        aliases: new Set<string>(),
         docs: new Set<string>(),
       };
+      if (f.object !== node.name) node.aliases.add(f.object);
       node.docs.add(doc.id);
       nodes.set(key, node);
     }
@@ -75,7 +84,9 @@ export function Explorer({
   const [past, showPast] = useState(true);
   const nodes = directory(items);
   const visible = nodes.filter((n) =>
-    (n.group + " " + n.name).toLowerCase().includes(query.trim().toLowerCase()),
+    (n.group + " " + n.name + " " + [...n.aliases].join(" "))
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
   );
   const focus = visible.find((n) => n.key === current) ?? visible[0];
   const records = items.filter(
@@ -156,6 +167,11 @@ export function Explorer({
               <div>
                 <small>{focus.group}</small>
                 <h2>{focus.name}</h2>
+                {focus.aliases.size > 0 && (
+                  <small>
+                    Also recorded as {[...focus.aliases].join(", ")}
+                  </small>
+                )}
               </div>
               <label className="row">
                 <input

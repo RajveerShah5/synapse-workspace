@@ -2,6 +2,7 @@ export type Fact = {
   predicate: string;
   confidence: number;
   object: string;
+  canonical?: string;
   kind: "verified" | "inferred" | "uncertain";
   field: "author" | "body" | "external_id";
   start: number;
@@ -16,7 +17,15 @@ export type Evidence = {
   body: string;
   author: string;
   revision: number;
-  provider: "github" | "slack";
+  provider:
+    | "github"
+    | "slack"
+    | "gmail"
+    | "calendar"
+    | "drive"
+    | "ledger"
+    | "jira"
+    | "notion";
   external_id: string;
   location: string;
   occurred_at: string;

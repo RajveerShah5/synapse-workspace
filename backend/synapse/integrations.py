@@ -9,7 +9,9 @@ from sqlalchemy import text
 
 from synapse.db import authorized
 
-Provider = Literal["github", "slack"]
+Provider = Literal[
+    "github", "slack", "drive", "gmail", "calendar", "jira", "notion", "ledger"
+]
 
 
 class Health(BaseModel):
@@ -18,7 +20,7 @@ class Health(BaseModel):
     last_success_at: datetime | None
     last_attempt_at: datetime | None
     included: bool
-    mode: Literal["recording", "repository"]
+    mode: Literal["recording", "repository", "sandbox"]
     expired: bool
 
 
@@ -49,8 +51,8 @@ def sources_router(engine, coordinator, current):
                 WITH states AS (
                     SELECT s.provider,s.status,s.last_attempt_at,s.last_success_at,
                         e.provider IS NULL AS included,
-                        CASE WHEN s.org='github-lab' THEN 'repository' ELSE 'recording' END AS mode,
-                        s.org='github-lab' AND s.status='ready' AND
+                        CASE WHEN s.org='github-lab' THEN 'repository' WHEN s.org='intake' THEN 'sandbox' ELSE 'recording' END AS mode,
+                        s.org IN ('github-lab','intake') AND s.status='ready' AND
                         coalesce(s.last_success_at<=statement_timestamp()-interval '15 minutes',true) AS expired
                     FROM sync_state s LEFT JOIN excluded_sources e
                       ON (s.org,s.provider)=(e.org,e.provider)

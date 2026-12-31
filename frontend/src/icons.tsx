@@ -67,6 +67,37 @@ export function Logo() {
 }
 
 export function Source({ provider }: { provider: string }) {
+  const badges: Record<string, [string, string]> = {
+    gmail: ["M", "#bb382d"],
+    calendar: ["31", "#1e69cd"],
+    drive: ["D", "#16865f"],
+    ledger: ["$", "#39746c"],
+    notion: ["N", "#34373e"],
+    jira: ["J", "#3255d9"],
+  };
+  const badge = badges[provider];
+  if (badge)
+    return (
+      <svg
+        width="18"
+        height="18"
+        role="img"
+        aria-label={provider}
+        viewBox="0 0 20 20"
+      >
+        <rect width="20" height="20" rx="5" fill={badge[1]} />
+        <text
+          textAnchor="middle"
+          x="10"
+          y="14"
+          fill="#fff"
+          fontSize="12"
+          fontWeight="700"
+        >
+          {badge[0]}
+        </text>
+      </svg>
+    );
   return provider === "slack" ? (
     <svg
       viewBox="0 0 24 24"

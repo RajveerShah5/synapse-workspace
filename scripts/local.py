@@ -34,6 +34,7 @@ def main():
             "serve",
             "rotate",
             "github",
+            "intake",
             "test",
             "stop",
             "init",
@@ -46,7 +47,7 @@ def main():
     parser.add_argument("--viewer", default="northstar:maya")
     parser.add_argument("--port", default="8010", type=int)
     args, extra = parser.parse_known_args()
-    if extra and args.command not in ("sync", "benchmark", "github", "scale"):
+    if extra and args.command not in ("sync", "benchmark", "github", "scale", "intake"):
         parser.error(f"Unexpected flags {extra}")
     os.umask(0o077)
     STATE.mkdir(mode=0o700, exist_ok=True)
@@ -87,6 +88,8 @@ def main():
     )
     env["AUTH_PASSWORD"] = password("auth")
     env.pop("SYNAPSE_LAB_TOKEN", None)
+    env.pop("SYNAPSE_SOURCE_TOKEN", None)
+    env.pop("SYNAPSE_SLACK_SIGNING_SECRET", None)
     ingest = password("ingest")
     env["COORDINATOR_PASSWORD"] = password("coordinator")
     worker = password("worker")
@@ -135,7 +138,7 @@ def main():
     if args.command == "benchmark":
         run(PYTHON, "-m", "synapse.benchmark", *extra, env=setup)
         return
-    if args.command == "github":
+    if args.command in ("github", "intake"):
         lab = {
             "SYNAPSE_DB_HOST": str(STATE),
             "SYNAPSE_DB_NAME": "postgres",
@@ -144,7 +147,20 @@ def main():
             "HOME": str(Path.home()),
             "PATH": os.environ["PATH"],
         }
-        run(PYTHON, "-m", "synapse.github_sync", *extra, env=lab)
+        if args.command == "intake":
+            lab.pop("SYNAPSE_LAB_TOKEN")
+            if "--events-port" in extra:
+                lab["SYNAPSE_SLACK_SIGNING_SECRET"] = os.getenv(
+                    "SYNAPSE_SLACK_SIGNING_SECRET", ""
+                )
+            lab["SYNAPSE_SOURCE_TOKEN"] = os.getenv("SYNAPSE_SOURCE_TOKEN", "")
+        run(
+            PYTHON,
+            "-m",
+            "synapse.github_sync" if args.command == "github" else "synapse.intake",
+            *extra,
+            env=lab,
+        )
         return
     if args.command == "sync":
         env.pop("ADMIN_PASSWORD", None)

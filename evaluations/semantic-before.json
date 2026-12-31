@@ -1,0 +1,150 @@
+{
+  "records": 100000,
+  "distinct_texts": 6,
+  "scope": "Sequential TestClient requests, real query embeddings, repeated topic documents, no generation",
+  "results": {
+    "vector": {
+      "mean_ms": 2088.17,
+      "correct_topic": 36,
+      "returned": 36
+    },
+    "hybrid": {
+      "mean_ms": 2019.35,
+      "correct_topic": 36,
+      "returned": 36
+    },
+    "graph": {
+      "mean_ms": 2983.82,
+      "correct_topic": 36,
+      "returned": 36
+    }
+  },
+  "samples": [
+    {
+      "method": "vector",
+      "viewer": "east",
+      "topic": 0,
+      "correct_top6": 6,
+      "ms": 2257.18
+    },
+    {
+      "method": "vector",
+      "viewer": "east",
+      "topic": 1,
+      "correct_top6": 6,
+      "ms": 2223.14
+    },
+    {
+      "method": "vector",
+      "viewer": "east",
+      "topic": 2,
+      "correct_top6": 6,
+      "ms": 1969.4
+    },
+    {
+      "method": "hybrid",
+      "viewer": "east",
+      "topic": 0,
+      "correct_top6": 6,
+      "ms": 2017.1
+    },
+    {
+      "method": "hybrid",
+      "viewer": "east",
+      "topic": 1,
+      "correct_top6": 6,
+      "ms": 2014.55
+    },
+    {
+      "method": "hybrid",
+      "viewer": "east",
+      "topic": 2,
+      "correct_top6": 6,
+      "ms": 2022.84
+    },
+    {
+      "method": "graph",
+      "viewer": "east",
+      "topic": 0,
+      "correct_top6": 6,
+      "ms": 3001.95
+    },
+    {
+      "method": "graph",
+      "viewer": "east",
+      "topic": 1,
+      "correct_top6": 6,
+      "ms": 2953.94
+    },
+    {
+      "method": "graph",
+      "viewer": "east",
+      "topic": 2,
+      "correct_top6": 6,
+      "ms": 3080.74
+    },
+    {
+      "method": "vector",
+      "viewer": "west",
+      "topic": 0,
+      "correct_top6": 6,
+      "ms": 2142.79
+    },
+    {
+      "method": "vector",
+      "viewer": "west",
+      "topic": 1,
+      "correct_top6": 6,
+      "ms": 1944.8
+    },
+    {
+      "method": "vector",
+      "viewer": "west",
+      "topic": 2,
+      "correct_top6": 6,
+      "ms": 1991.7
+    },
+    {
+      "method": "hybrid",
+      "viewer": "west",
+      "topic": 0,
+      "correct_top6": 6,
+      "ms": 2029.01
+    },
+    {
+      "method": "hybrid",
+      "viewer": "west",
+      "topic": 1,
+      "correct_top6": 6,
+      "ms": 1989.95
+    },
+    {
+      "method": "hybrid",
+      "viewer": "west",
+      "topic": 2,
+      "correct_top6": 6,
+      "ms": 2042.65
+    },
+    {
+      "method": "graph",
+      "viewer": "west",
+      "topic": 0,
+      "correct_top6": 6,
+      "ms": 3021.68
+    },
+    {
+      "method": "graph",
+      "viewer": "west",
+      "topic": 1,
+      "correct_top6": 6,
+      "ms": 2907.45
+    },
+    {
+      "method": "graph",
+      "viewer": "west",
+      "topic": 2,
+      "correct_top6": 6,
+      "ms": 2937.17
+    }
+  ]
+}

@@ -19,7 +19,7 @@ from synapse.bootstrap import prepare
 from synapse.db import Viewer, database
 
 
-def seed(count):
+def seed(count, semantic=False):
     keys = {user: secrets.token_hex(32) for user in ("east", "west")}
     writer = database(admin=True)
     with writer.begin() as conn:
@@ -45,15 +45,20 @@ def seed(count):
         """),
             {"n": count},
         )
-        conn.execute(
-            text("""
-            INSERT INTO resource_versions(org,resource_id,revision,occurred_at,source_updated_at,author,title,body,assertions)
-            SELECT 'load','row-'||i,1,now(),now(),'Test','Retry ref'||i,'Status: open',
-              jsonb_build_array(jsonb_build_object('subject','github/scale/repo/'||i,'predicate','status','kind','inferred','object','open','start',0,'end',12))
-            FROM generate_series(1,:n) i
-        """),
-            {"n": count},
-        )
+        if semantic:
+            from synapse.semantic_scale import populate
+
+            populate(conn, count)
+        else:
+            conn.execute(
+                text("""
+                INSERT INTO resource_versions(org,resource_id,revision,occurred_at,source_updated_at,author,title,body,assertions)
+                SELECT 'load','row-'||i,1,now(),now(),'Test','Retry ref'||i,'Status: open',
+                  jsonb_build_array(jsonb_build_object('subject','github/scale/repo/'||i,'predicate','status','kind','inferred','object','open','start',0,'end',12))
+                FROM generate_series(1,:n) i
+            """),
+                {"n": count},
+            )
         conn.exec_driver_sql("ANALYZE")
     writer.dispose()
     return keys
@@ -128,6 +133,7 @@ def main():
     parser.add_argument("--records", type=int, default=100000)
     parser.add_argument("--requests", type=int, default=480)
     parser.add_argument("--concurrency", type=int, default=8)
+    parser.add_argument("--semantic", action="store_true")
     args = parser.parse_args()
     if (
         args.records < 10
@@ -149,7 +155,12 @@ def main():
         try:
             os.environ["SYNAPSE_DB_NAME"] = name
             prepare()
-            report = exercise(args.records, args.requests, args.concurrency)
+            if args.semantic:
+                from synapse.semantic_scale import exercise as semantic_exercise
+
+                report = semantic_exercise(args.records)
+            else:
+                report = exercise(args.records, args.requests, args.concurrency)
         finally:
             os.environ["SYNAPSE_DB_NAME"] = original
             control.exec_driver_sql(f"DROP DATABASE {name} WITH (FORCE)")
@@ -158,7 +169,7 @@ def main():
     path = (
         Path(__file__).resolve().parents[2]
         / "evaluations"
-        / f"scale-{args.records}.json"
+        / (("semantic-" if args.semantic else "scale-") + f"{args.records}.json")
     )
     path.write_text(data + "\n")
 

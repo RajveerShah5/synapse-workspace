@@ -21,6 +21,9 @@ with path.open("a") as env:
         "NORTHSTAR_SARAH",
         "MERIDIAN_MAYA",
         "GITHUB_LAB_REVIEWER",
+        "SUMMIT_LEE",
+        "SUMMIT_KAI",
+        "INTAKE_REVIEWER",
         "SOLSTICE_RILEY",
         "SOLSTICE_SAM",
     ):

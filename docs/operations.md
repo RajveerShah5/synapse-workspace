@@ -21,7 +21,7 @@ The [extractor](../backend/synapse/knowledge.py) recognizes explicit project and
 
 ## Optional local planning
 
-Select **Plan with local Ollama** in Investigate or send `plan_with_model: true` to `POST /api/investigate`. The [router](../backend/synapse/planning.py) sends only the question to the local model. Its output must contain exactly two Boolean fields, `dependencies` and `decisions`. The model cannot choose identifiers or create new tools. The server combines these suggestions with explicit requests, checks the session again after inference and resolves evidence under the viewer's permissions. A malformed plan or unavailable model falls back to the built-in rules. Some short ownership and status questions bypass model routing entirely.
+Select **Plan with local Ollama** in Investigate or send `plan_with_model: true` to `POST /api/investigate`. The [router](../backend/synapse/planning.py) sends only the question to the local model. Its output must contain exactly two Boolean fields, `dependencies` and `decisions`. The model cannot choose identifiers or create new tools. The server combines these suggestions with explicit requests, checks the session again after inference and resolves evidence under the viewer's permissions. A malformed plan or unavailable model falls back to the built-in rules. When a speculative plan finds no records, the planner can retry once using scoped retrieval without draft privileges. An explicit decision query still abstains on missing evidence. Some short ownership and status questions bypass model routing entirely.
 
 The model can misclassify a question. Inspect the trace for the selected checks, latency and token counts. The separate passage selection option uses authorized excerpts only for ordinary retrieval. The dependency walk adapts to returned records and can recommend checking an open prerequisite whose own prerequisites are closed. Unresolved evidence or conflicting claims suppress that recommendation. The result does not authorize a rollout.
 
@@ -29,7 +29,7 @@ The model can misclassify a question. Inspect the trace for the selected checks,
 
 [Overview](http://127.0.0.1:8010/#overview) groups authorized records by the synthetic case label. Alerts and reviews are computed from visible revisions. There is no external notification delivery.
 
-- **Alerts** flags blocked work, unassigned issues, conflicting claims within a record, uncertain causes and ownership changes. Acknowledge a specific revision, reopen it or mute a rule. The navigation badge shows pending alerts. The visible app refreshes periodically and on return.
+- **Alerts** flags blocked work, unassigned issues, conflicting claims within a record, differing decisions across records, uncertain causes and ownership changes. Acknowledge a specific revision, reopen it or mute a rule. The navigation badge shows pending alerts. The visible app refreshes periodically and on return.
 - **Project status** shows the evidence behind blocked counts, ownership and current decisions. Approve a private snapshot or withdraw approval. The server fingerprints the summary and its ordered evidence, including revision IDs. A changed snapshot has no matching approval unless that exact snapshot was previously approved.
 - **Onboarding** saves personal reading progress per source revision. A revised item needs review again.
 
@@ -58,3 +58,14 @@ Each full run checks 480 requests across two disjoint sets of grants. Each route
 The original catalog query scanned many records under row-level security. [Migration 0013](../backend/migrations/versions/0013_catalog.py) indexes issue numbers and stores searchable terms per revision. The catalog narrows candidates by one long term, verifies the whole query against the newest visible revision and returns at most 20 matches. This costs additional storage and ingestion work. The permission check still applies to every term.
 
 These measurements use FastAPI TestClient and PostgreSQL, unique search terms and direct issue questions. They exclude network, browser rendering, embedding generation and language model inference. The full evidence list, overview, graph ranking and semantic search still target small workspaces. Common terms, many revisions and production traffic need separate tests. See [retrieval evaluation](evaluation.md) for the independent ranking comparison.
+
+## Semantic search under load
+
+Run `python3 scripts/local.py scale --semantic` to load a disposable database and exercise `POST /api/search`. Each of two users can read half the 100,000 synthetic records. The harness embeds six document templates with the local MiniLM encoder, repeats them with distinct issue IDs, generates real query embeddings and measures six sequential requests per method. It checks the access partition of all six results on each request. Users, templates and questions are fixed. Results include FastAPI TestClient, PostgreSQL and Python processing and exclude network, browser and generation time.
+
+| Mean request latency | Vector | Hybrid | Graph |
+| --- | ---: | ---: | ---: |
+| [Original implementation](../evaluations/semantic-before.json) | 2,088 ms | 2,019 ms | 2,984 ms |
+| [After optimization](../evaluations/semantic-100000.json) | 1,410 ms | 1,414 ms | 2,186 ms |
+
+The [SQL ranker](../backend/synapse/ranked_sql.py) computes the keyword and vector ranks using authorized current revisions and fetches full evidence only for winning IDs. The [graph path](../backend/synapse/retrieval.py) extracts ticket numbers from the query once, avoiding a separate regular expression search for each ticket. All 108 returned records in each run passed the access check and matched the expected repeated topic. This is a throughput-cost experiment on deliberately repetitive data. It cannot measure entity resolution, multi-hop accuracy or performance on 100,000 distinct long documents. Graph ranking still loads the visible records into memory. See the [separate quality benchmark](evaluation.md).

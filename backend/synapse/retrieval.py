@@ -7,7 +7,8 @@ from typing import Literal
 from sqlalchemy import Connection, text
 
 from synapse.embedding import vector
-from synapse.knowledge import ALIASES
+from synapse.knowledge import ALIASES, canonical
+from synapse.ranked_sql import RANKED
 
 Strategy = Literal["keyword", "vector", "hybrid", "structured", "graph"]
 WORDS = re.compile(r"[a-zA-Z0-9]+")
@@ -73,7 +74,7 @@ def words(query):
 
 def linked(row):
     return {
-        fact["object"].casefold()
+        canonical(fact["predicate"], fact["object"]).casefold()
         for fact in row["assertions"]
         if fact["predicate"] in ("tracks", "references", "mentions customer")
     }
@@ -90,8 +91,10 @@ def graph_bonus(query, rows, scores, expand):
             index[key].add(row["id"])
         if row["provider"] == "github":
             tracks["#" + row["external_id"].split("/")[-1]] += 1
-    querykeys = set()
+    querykeys = set(re.findall(r"(?<!\w)#\d+(?!\w)", query)) & index.keys()
     for key in index:
+        if key.startswith("#") and key[1:].isdigit():
+            continue
         names = next(
             (aliases for name, aliases in ALIASES.items() if name.lower() == key),
             (key,),
@@ -127,21 +130,23 @@ def rank(
 ):
     dense = strategy != "keyword"
     terms = words(query)
-    rows = [
-        dict(row)
-        for row in conn.execute(
-            SQL,
-            {
-                "org": org,
-                "dense": dense,
-                "lexical": strategy != "vector",
-                "words": " | ".join(terms) or "zzemptyqueryzz",
-                "embedding": vector(query) if dense else None,
-            },
-        ).mappings()
-    ]
-    if strategy != "vector":
-        numbers = set(re.findall(r"(?:#|issue\s+)(\d+)\b", query, re.IGNORECASE))
+    numbers = set(re.findall(r"(?:#|issue\s+)(\d+)\b", query, re.IGNORECASE))
+    params = {
+        "org": org,
+        "dense": dense,
+        "lexical": strategy != "vector",
+        "words": " | ".join(terms) or "zzemptyqueryzz",
+        "embedding": vector(query) if dense else None,
+        "numbers": list(numbers),
+        "k": limit,
+    }
+    if strategy in ("keyword", "vector", "hybrid"):
+        return [
+            {**row, "score": round(row.score, 6)}
+            for row in conn.execute(RANKED, params).mappings()
+        ]
+    rows = [dict(r) for r in conn.execute(SQL, params).mappings()]
+    if numbers:
         for row in rows:
             if (
                 row["provider"] == "github"

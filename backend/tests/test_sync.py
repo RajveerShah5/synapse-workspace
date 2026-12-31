@@ -44,7 +44,11 @@ def isolate(monkeypatch):
 
 def count(table):
     with database(admin=True).connect() as conn:
-        return conn.scalar(text(f"SELECT count(*) FROM {table}"))
+        return conn.scalar(
+            text(
+                f"SELECT count(*) FROM {table} WHERE org IN ('northstar','solstice','meridian')"
+            )
+        )
 
 
 def state(provider):
@@ -257,7 +261,11 @@ def test_import_adopts_existing_resources_without_restoring_permissions():
     assert count("resource_versions") == 15
     with database(admin=True).connect() as conn:
         assert (
-            conn.scalar(text("SELECT count(*) FROM sync_events WHERE result='adopted'"))
+            conn.scalar(
+                text(
+                    "SELECT count(*) FROM sync_events WHERE result='adopted' AND org IN ('northstar','solstice','meridian')"
+                )
+            )
             == 15
         )
     with TestClient(create_app()) as api:

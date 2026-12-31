@@ -24,6 +24,9 @@ services:
     command: ["python", "-m", "synapse.bootstrap"]
     environment:
       <<: *db
+      SYNAPSE_KEY_SUMMIT_LEE: ${SYNAPSE_KEY_SUMMIT_LEE:?Run scripts/compose_env.py}
+      SYNAPSE_KEY_SUMMIT_KAI: ${SYNAPSE_KEY_SUMMIT_KAI:?Run scripts/compose_env.py}
+      SYNAPSE_KEY_INTAKE_REVIEWER: ${SYNAPSE_KEY_INTAKE_REVIEWER:?Run scripts/compose_env.py}
       SYNAPSE_KEY_SOLSTICE_RILEY: ${SYNAPSE_KEY_SOLSTICE_RILEY:?Run scripts/compose_env.py}
       SYNAPSE_KEY_SOLSTICE_SAM: ${SYNAPSE_KEY_SOLSTICE_SAM:?Run scripts/compose_env.py}
       SYNAPSE_KEY_GITHUB_LAB_REVIEWER: ${SYNAPSE_KEY_GITHUB_LAB_REVIEWER:?Run scripts/compose_env.py}

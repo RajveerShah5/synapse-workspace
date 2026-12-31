@@ -10,7 +10,7 @@ from sqlalchemy import text
 from synapse import workflows
 from synapse.db import authorized
 from synapse.models import Ollama
-from synapse.planner import execute
+from synapse.planner import execute, is_project_review
 from synapse.planning import propose
 from synapse.retrieval import Strategy, rank
 
@@ -87,7 +87,10 @@ def router(engine, coordinator, current):
     def investigate_request(request: Question, http: Request, viewer=member):
         # Model routing only sees the question. Keep the DB connection free during inference.
         plan, report = (
-            propose(request.question) if request.plan_with_model else (None, None)
+            propose(request.question)
+            if request.plan_with_model
+            and not is_project_review(request.question, request.context)
+            else (None, None)
         )
         if report and getattr(http.state, "binding", None) and current(http) != viewer:
             raise HTTPException(401, "Sign in to continue")

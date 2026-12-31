@@ -14,3 +14,7 @@ dist/
 # Local membership credentials and pending rotations
 *.key
 *.pending
+
+# Per-run small CI reports
+/evaluations/semantic-2000.json
+/evaluations/scale-2000.json
