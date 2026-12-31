@@ -12,6 +12,10 @@ Choose **Or open a .key file**. Press **⌘⇧G** in the file picker and paste t
 
 [Knowledge explorer](docs/screens/knowledge.png) · [Private meeting agenda](docs/screens/meetings.png) · [Integration settings](docs/screens/integrations.png)
 
+### Try the six-month freight company case
+
+Sign in with `.local/westhaven_ada.key` and ask “Compare Lantern revenue from March to April.” Open the first citation to check the ledger. Try “Can we roll out Keel this week?” as Ada and then as Ben in a separate browser profile using `.local/westhaven_ben.key`. [Review all 50 questions and the Chrome results](docs/westhaven.md).
+
 ### Investigate a revenue change across eight sources
 
 Open [Investigate](http://127.0.0.1:8010/#investigate) with `.local/summit_lee.key` or Docker's `SYNAPSE_KEY_SUMMIT_LEE`. Ask “Why did Atlas revenue change?” Compare the two monthly totals and the conflicting renewal policies. Save and rate a question, then try `.local/summit_kai.key` in a separate browser profile. Kai cannot see the ledger or email. [Walkthrough and connector coverage](docs/summit.md) · [Private lab setup](docs/ingestion.md#connector-lab) · [Phone view](docs/screens/summit-phone.png)
@@ -116,6 +120,7 @@ uv run --with playwright==1.58.0 python scripts/check_meetings.py
 uv run --with playwright==1.58.0 python scripts/check_integrations.py
 uv run --with playwright==1.58.0 python scripts/check_overview.py
 uv run --with playwright==1.58.0 python scripts/check_summit.py
+uv run --with playwright==1.58.0 python scripts/check_westhaven.py --split all --out .local/westhaven.json
 uv run --with playwright==1.58.0 python scripts/check_workflow.py
 python3 scripts/local.py scale --records 2000 --requests 48 --concurrency 4
 python3 scripts/local.py scale --semantic --records 2000

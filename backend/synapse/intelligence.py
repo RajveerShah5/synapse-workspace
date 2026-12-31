@@ -7,13 +7,13 @@ from time import perf_counter
 
 from sqlalchemy import text
 
-from synapse.knowledge import ALIASES, active, date_in
+from synapse.knowledge import ALIASES, ISSUE, active, date_in
 from synapse.models import PassageSelector
 from synapse.retrieval import linked, rank, words
 
 
 def select_evidence(query, rows):
-    numbers = set(re.findall(r"(?:#|issue\s+)(\d+)\b", query, re.IGNORECASE))
+    numbers = set(ISSUE.findall(query))
     customer = next(
         (
             key.lower()
@@ -32,16 +32,51 @@ def select_evidence(query, rows):
     elif customer:
         anchors = {customer}
     else:
-        overlap = set(words(query))
+        overlap = {
+            w for w in words(query) if len(w) > 2 and w not in {"find", "show", "you"}
+        }
         relevant = [
             r
             for r in rows
             if (r["semantic"] or 0) > 0.32
             or len(overlap.intersection(words(r["title"] + " " + r["body"]))) >= 2
+            # A dated report can match via the event month and a stemmed text hit.
+            or (
+                r["lexical"]
+                and r["occurred_at"].astimezone(UTC).strftime("%B").lower() in overlap
+            )
         ]
         if not relevant:
             return []
         anchors = linked(relevant[0])
+
+        # A customer may have several unrelated projects. Avoid expanding
+        # inferred links into a different project based on the customer alone.
+        def projects(row):
+            return {
+                f["object"].casefold()
+                for f in row["assertions"]
+                if f["predicate"] == "part of"
+            }
+
+        scope = projects(relevant[0])
+        if scope:
+            rows = [r for r in rows if not projects(r) or projects(r) & scope]
+            if not anchors:
+                return [r for r in relevant if projects(r) & scope][:3]
+            # A ticket that depends on the reported issue is not another
+            # candidate for its owner. Follow dependencies in the planner.
+            tickets = {a for a in anchors if a.startswith("#")}
+            if tickets and relevant[0]["provider"] != "github":
+                rows = [
+                    r
+                    for r in rows
+                    if r["provider"] != "github"
+                    or any(
+                        f["predicate"] == "tracks" and f["object"] in tickets
+                        for f in r["assertions"]
+                    )
+                ]
         if not anchors:
             return relevant[:3]
     direct = [r for r in rows if linked(r) & anchors]
@@ -51,7 +86,7 @@ def select_evidence(query, rows):
 
 def investigate(conn, viewer, question: str, selector: PassageSelector | None = None):
     started = perf_counter()
-    explicit = set(re.findall(r"(?:#|issue\s+)(\d+)\b", question, re.IGNORECASE))
+    explicit = set(ISSUE.findall(question))
     direct = (
         len(explicit) == 1
         and bool(
@@ -175,6 +210,12 @@ def investigate(conn, viewer, question: str, selector: PassageSelector | None = 
                     end=f["end"],
                     description=f["object"],
                 )
+    if (
+        issue
+        and not any(f["predicate"] == "assigned to" for f in facts)
+        and re.search(r"\b(assigned|assignee|assignment)\b", question, re.IGNORECASE)
+    ):
+        uncertain.append("No assignee is listed on this issue.")
     if asks_owner and not any(
         f["label"].startswith(("Current team", "Team on", "Current assignee"))
         for f in findings

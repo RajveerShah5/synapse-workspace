@@ -9,13 +9,11 @@ from sqlalchemy import text
 
 from synapse.business import IMPACT, REVENUE, business
 from synapse.intelligence import investigate
-from synapse.knowledge import active, date_in
+from synapse.knowledge import ISSUE, active, date_in
 from synapse.planning import next_check
-from synapse.retrieval import rank
 
-ISSUE = re.compile(r"(?:#|issue\s+)(\d{1,12})\b", re.IGNORECASE)
 DEPENDENCY = re.compile(
-    r"\b(block\w*|depends?|dependencies|dependency|downstream|upstream|delayed?|"
+    r"\b(block\w*|depends?|dependencies|dependency|prerequisites?|downstream|upstream|delayed?|"
     r"holding (?:us|it|things) up|held up)\b",
     re.IGNORECASE,
 )
@@ -24,8 +22,31 @@ READINESS = re.compile(
     r"|ready for (?:launch|release|rollout|deployment))\b",
     re.IGNORECASE,
 )
-DECISION = re.compile(r"\b(decided|decisions?|superseded|agreed)\b", re.IGNORECASE)
+DECISION = re.compile(
+    r"\b(decide[ds]?|decisions?|superseded|agree[ds]?|polic(?:y|ies))\b", re.IGNORECASE
+)
+# A model suggestion can clarify indirect wording, but must not turn a
+# simple lookup into a release recommendation just because an issue exists.
+SCHEDULE_HINT = re.compile(
+    r"\b(launch|release|deploy\w*|rollout|ready|ship|shipping|waiting|first|before|sequence|critical path|prerequisites?)\b",
+    re.IGNORECASE,
+)
+CHOICE_HINT = re.compile(
+    r"\b(cho(?:ose|se|sen)|choice|select\w*|previous|approved?|resolved?|settled?|agreement|go with|history)\b",
+    re.IGNORECASE,
+)
 MAX_LOOKUPS = 6
+PLAN_RECORDS = text("""
+    WITH latest AS (
+        SELECT DISTINCT ON (r.id) r.id, r.provider, r.location, r.external_id, r.source_uri,
+            v.revision, v.title, v.body, v.author, v.occurred_at, v.source_updated_at, v.assertions
+        FROM resources r JOIN resource_versions v ON (r.org,r.id)=(v.org,v.resource_id)
+        WHERE r.org=:org ORDER BY r.id, v.revision DESC
+    )
+    SELECT * FROM latest
+    WHERE provider='github' OR assertions @> '[{"predicate":"decided"}]'::jsonb
+    ORDER BY id LIMIT 501
+""")
 
 
 def resolve_context(conn, org, context):
@@ -68,9 +89,17 @@ def statement(source, fact, label):
     }
 
 
-def decisions(conn, viewer, question, numbers):
-    candidates = rank(conn, viewer.org, question, "graph", 20)
-    words = set(re.findall(r"\w+", question.casefold()))
+def mentions_project(facts, question):
+    return any(
+        f["predicate"] == "part of"
+        and re.search(
+            r"(?<!\w)" + re.escape(f["object"]) + r"(?!\w)", question, re.IGNORECASE
+        )
+        for f in facts
+    )
+
+
+def decisions(candidates, question, numbers):
     rows = []
     for r in candidates:
         facts = r["assertions"]
@@ -79,9 +108,8 @@ def decisions(conn, viewer, question, numbers):
         targets = {
             f["object"].lstrip("#") for f in facts if f["predicate"] == "references"
         }
-        projects = [f["object"].lower() for f in facts if f["predicate"] == "part of"]
         if (numbers and targets.intersection(numbers)) or (
-            not numbers and any(set(p.split()) <= words for p in projects)
+            not numbers and mentions_project(facts, question)
         ):
             rows.append(r)
     year = max((r["occurred_at"].year for r in rows), default=2026)
@@ -132,8 +160,9 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
     walk = readiness or bool(DEPENDENCY.search(question))
     decision = readiness or bool(DECISION.search(question))
     if plan:
-        walk = walk or plan.dependencies
-        decision = decision or plan.decisions
+        if not (walk or decision):
+            walk = plan.dependencies and bool(SCHEDULE_HINT.search(question))
+            decision = plan.decisions and bool(CHOICE_HINT.search(question))
         checks = []
         if plan.dependencies:
             checks.append("dependencies")
@@ -142,8 +171,13 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
         steps.append(
             "Local model suggested " + (" and ".join(checks) or "standard retrieval")
         )
+        if checks and not (walk or decision):
+            steps.append("Discarded suggestions unrelated to the question")
     if not (walk or decision or len(numbers) > 1):
         result = investigate(conn, viewer, question, selector)
+        if plan and (plan.dependencies or plan.decisions):
+            result["can_draft"] = False
+            result["recommendation"] = None
         trace = result["trace"]
         steps.append(
             "Looked up the issue directly"
@@ -162,8 +196,20 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
     findings = []
     warnings = []
     sources = {}
+    # Rank cutoffs cannot prove uniqueness. Inspect the bounded current inventory
+    # under the same reader policies before choosing a project root or decision.
+    candidates = []
+    if decision or (walk and not numbers):
+        candidates = [
+            dict(r) for r in conn.execute(PLAN_RECORDS, {"org": viewer.org}).mappings()
+        ]
+        if len(candidates) > 500:
+            candidates = []
+            warnings.append(
+                "Too many issue and decision records to verify the project. Narrow the request."
+            )
     if decision:
-        rows, claims = decisions(conn, viewer, question, numbers)
+        rows, claims = decisions(candidates, question, numbers)
         steps.append("Matched dated decisions and checked validity intervals")
         findings.extend(claims)
         sources.update(
@@ -182,17 +228,10 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
 
     if walk and not numbers:
         # A named project can anchor a path even when the user has no ticket number.
-        query_words = set(re.findall(r"\w+", question.casefold()))
-        records = rank(conn, viewer.org, question, "graph", 21)
         project_rows = [
             r
-            for r in records
-            if r["provider"] == "github"
-            and any(
-                f["predicate"] == "part of"
-                and set(f["object"].casefold().split()) <= query_words
-                for f in r["assertions"]
-            )
+            for r in candidates
+            if r["provider"] == "github" and mentions_project(r["assertions"], question)
         ]
         upstream = {
             f["object"]
@@ -209,10 +248,10 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
                 or any(f["predicate"] == "depends on" for f in r["assertions"])
             )
         ]
-        if len(roots) == 1 and len(records) <= 20:
+        if len(roots) == 1:
             steps.append("Resolved one starting issue from project dependencies")
             numbers = [roots[0]["external_id"].split("/")[-1]]
-        elif not project_rows and not readiness:
+        elif candidates and not project_rows and not readiness:
             probe = investigate(conn, viewer, question)
             options = [r for r in probe["sources"] if r["provider"] == "github"]
             steps.append("No project match. Searched related records for one issue")
@@ -270,7 +309,12 @@ def execute(conn, viewer, question, selector=None, context=None, plan=None):
                     pending.append((f["object"][1:], (*path, number)))
     if pending:
         warnings.append("Reached the six-issue limit. Narrow the question to continue.")
-    if walk and sources and not any("depends on" in f["label"] for f in findings):
+    if (
+        walk
+        and visited
+        and sources
+        and not any("depends on" in f["label"] for f in findings)
+    ):
         warnings.append("No explicit dependency links were available.")
     # Only retry speculative model routing. Explicit issue and decision questions
     # must continue to abstain when their exact evidence is unavailable.

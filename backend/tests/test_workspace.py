@@ -257,7 +257,18 @@ def test_replan_without_widening_access(monkeypatch):
         )
         data = response.json()
         assert response.is_success and data["sources"] and not data["can_draft"]
-        assert "Retried once" in str(data["trace"])
+        assert "Discarded suggestions" in str(data["trace"])
+        retry = api.post(
+            "/api/investigate",
+            json={
+                "question": "Previous Acme Salesforce sync failure",
+                "plan_with_model": True,
+            },
+        ).json()
+        assert "Retried once" in str(retry["trace"])
+        assert (
+            retry["sources"] and not retry["can_draft"] and not retry["recommendation"]
+        )
         assert "ORCHID" not in response.text
         explicit = api.post(
             "/api/investigate",
@@ -279,3 +290,82 @@ def test_clear_is_scoped(monkeypatch):
             and len(kai.get("/api/history").json()) == 1
         )
         kai.post("/api/history/clear", json={}).raise_for_status()
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Revenue from December to January",  # overlapping years without qualification
+        "Revenue for March and May 2026",  # absent month
+        "Revenue for Jan 2026 and Mar 2026 and Apr 2026",
+        "Revenue in Q1 2026",
+        "Revenue on January 20, 2026",
+        "Revenue for 2026-01-10",
+        "Revenue from April 2026 to February 2026",
+    ],
+)
+def test_unsupported_period_does_not_fall_back_to_latest(question):
+    assert (
+        compare(
+            {"2025-12": {10}, "2026-01": {15}, "2026-02": {18}, "2026-04": {32}},
+            question,
+        )
+        is None
+    )
+
+
+def test_named_periods_and_ambiguity():
+    amounts = {"2025-12": {40}, "2026-01": {50}, "2026-02": {1, 2}, "2026-03": {0}}
+    assert compare(amounts, "Revenue in Jan 2026")["percent"] == "25.0"
+    assert compare(amounts, "Compare 2025-12 and 2026-03")["change"] == -40
+    assert compare(amounts, "Revenue in Mar 2026") is None
+    assert compare(amounts, "Revenue for January") is None
+    assert compare({"2026-01": {10}, "2026-03": {40}}, "Revenue in March") is None
+
+
+def test_project_scope_and_revocation(monkeypatch):
+    with member(monkeypatch, "ada", "westhaven") as ada:
+        answer = investigate(
+            ada,
+            "Check Coastline Foods missing east gate manifests against the scanner report",
+        )
+        assert {"coast-scan", "reader"} <= {r["id"] for r in answer["sources"]}
+        assert "credit-complaint" not in str(answer)
+        assert "t610" not in str(answer)
+        assert "Several issues" not in str(answer)
+        assert ada.post("/api/sources/ledger", json={"included": False}).is_success
+        try:
+            limited = investigate(ada, "Compare Lantern revenue in March and April")
+            assert not limited["analysis"]["totals"] and "96000" not in str(limited)
+        finally:
+            ada.post("/api/sources/ledger", json={"included": True}).raise_for_status()
+    with member(monkeypatch, "ben", "westhaven") as ben:
+        assert ben.get("/api/evidence/confidential").status_code == 404
+        for mode in ("keyword", "vector", "hybrid", "graph", "structured"):
+            result = ben.post(
+                "/api/search",
+                json={"question": "BRASS-73 private contingency", "strategy": mode},
+            )
+            assert result.is_success and "BRASS-73" not in result.text
+
+
+def test_speculative_release_plan_cannot_override_lookup_or_decision(monkeypatch):
+    from synapse.models import Ollama
+
+    monkeypatch.setattr(
+        Ollama,
+        "plan",
+        lambda *_: ({"dependencies": True, "decisions": False}, {"name": "test"}),
+    )
+    with member(monkeypatch, "ben", "westhaven") as ben:
+        for question, expected in [
+            ("Is there an assignee for ticket 831?", {"t831"}),
+            ("Which Keel policy did we agree on before April 15?", {"keel-log"}),
+            ("Who owns ticket 612?", set()),
+            ("Where is the east gate scanner report?", {"reader", "t611"}),
+        ]:
+            data = ben.post(
+                "/api/investigate", json={"question": question, "plan_with_model": True}
+            ).json()
+            assert {r["id"] for r in data["sources"]} == expected
+            assert not data["recommendation"] and not data["can_draft"]

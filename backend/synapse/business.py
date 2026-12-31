@@ -6,7 +6,7 @@ from time import perf_counter
 
 from sqlalchemy import text
 
-from synapse.knowledge import active
+from synapse.knowledge import MONTH, MONTH_NUMBERS, active
 
 LOSS = re.compile(
     r"\b(money (?:did we lose|lost)|lost money|financial losses?|profit|net loss)\b",
@@ -33,11 +33,60 @@ SELECT * FROM latest WHERE assertions @> '[{"predicate":"part of"}]'::jsonb ORDE
 """)
 
 
-def compare(amounts):
-    if len(amounts) < 2 or any(len(values) != 1 for values in amounts.values()):
+PERIOD = re.compile(
+    rf"\b(?:(20\d{{2}})-(0[1-9]|1[0-2])|({MONTH})\.?(?:\s+(20\d{{2}}))?)\b",
+    re.IGNORECASE,
+)
+
+
+def comparison_periods(amounts, question):
+    """One month means the preceding calendar month. Never substitute other periods."""
+    # Do not turn a day-specific request into an entire month's comparison.
+    if re.search(
+        rf"\b(?:20\d{{2}}-\d{{2}}-\d{{2}}|{MONTH}\.? +\d{{1,2}})\b",
+        question,
+        re.IGNORECASE,
+    ):
+        return []
+    matches = list(PERIOD.finditer(question))
+    remaining = PERIOD.sub("", question)
+    if re.search(
+        r"\b(?:20\d\d|quarter\w*|q[1-4]|ytd|annual\w*|year\w*|week\w*|last month|this month)\b",
+        remaining,
+        re.IGNORECASE,
+    ):
+        return []
+    if not matches:
+        return sorted(amounts)[-2:]
+    if len(matches) > 2:
+        return []
+    years = {m[1] or m[4] for m in matches} - {None}
+    if not years:
+        years = {p[:4] for p in amounts}
+    requested = []
+    for m in matches:
+        year = m[1] or m[4]
+        if not year and len(years) != 1:
+            return []
+        year = year or next(iter(years))
+        month = int(m[2]) if m[2] else MONTH_NUMBERS[m[3].lower()]
+        requested.append(f"{year}-{month:02}")
+    if len(requested) == 1:
+        previous = f"{int(year) - 1}-12" if month == 1 else f"{year}-{month - 1:02}"
+        requested.insert(0, previous)
+    if requested[0] > requested[1] and re.search(
+        r"\bfrom\b.+\bto\b", question, re.IGNORECASE
+    ):
+        return []
+    return sorted(set(requested))
+
+
+def compare(amounts, question=""):
+    periods = comparison_periods(amounts, question)
+    if len(periods) != 2 or any(len(amounts.get(p, ())) != 1 for p in periods):
         return None
-    previous, current = sorted(amounts)[-2:]
-    a, b = next(iter(amounts[previous])), next(iter(amounts[current]))
+    previous, current = periods
+    a, b = (next(iter(amounts[p])) for p in periods)
     delta = b - a
     return {
         "previous": previous,
@@ -104,13 +153,21 @@ def business(conn, viewer, question):
             "Name one accessible project with at most 32 records to narrow this investigation."
         )
         rows = []
+    if revenue:
+        for row in rows:
+            if row["provider"] == "ledger":
+                for match in AMOUNT.finditer(row["body"]):
+                    amounts.setdefault(match[1], set()).add(int(match[2]))
+        totals = compare(amounts, question)
+        # Put the citations for a calculated result before the project context.
+        rows.sort(key=lambda row: row["provider"] != "ledger")
     for row in rows:
         before = len(findings)
         if row["provider"] == "ledger":
-            if revenue:
+            if totals:
                 for match in AMOUNT.finditer(row["body"]):
-                    amounts.setdefault(match[1], set()).add(int(match[2]))
-                    cite(row, "Recorded revenue", *match.span())
+                    if match[1] in (totals["previous"], totals["current"]):
+                        cite(row, "Recorded revenue", *match.span())
         else:
             for fact in row["assertions"]:
                 pred = fact["predicate"]
@@ -148,17 +205,18 @@ def business(conn, viewer, question):
         if len(findings) > before:
             sources.append(row)
     if revenue:
-        totals = compare(amounts)
         if LOSS.search(question):
             warnings.append(
                 "Profit or loss is unknown. Revenue alone cannot establish it without costs."
             )
         steps.append(
-            "Compared the two latest unambiguous ledger periods with integer arithmetic"
+            f"Compared ledger totals for {totals['previous']} and {totals['current']}"
+            if totals
+            else "Checked for two unambiguous ledger periods"
         )
         if not totals:
             warnings.append(
-                "Two consistent, authorized revenue totals were unavailable. No change was calculated."
+                "The requested revenue comparison is unavailable. No change was calculated. Check access and specify one or two months with years."
             )
         else:
             warnings.append(
@@ -182,7 +240,7 @@ def business(conn, viewer, question):
         },
         "recommendation": (
             "Review the conflicting instructions with the affected teams before proceeding."
-            if len(decisions) > 1
+            if len(decisions) > 1 and (not revenue or totals)
             else "Compare individual invoices with the ledger before attributing a cause."
             if totals
             else None

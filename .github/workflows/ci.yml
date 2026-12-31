@@ -47,6 +47,7 @@ jobs:
           uv run --with playwright==1.58.0 python scripts/check_integrations.py
           uv run --with playwright==1.58.0 python scripts/check_overview.py
           uv run --with playwright==1.58.0 python scripts/check_summit.py
+          uv run --with playwright==1.58.0 python scripts/check_westhaven.py --split all --out .local/westhaven.json
           uv run --with playwright==1.58.0 python scripts/check_workflow.py
       - if: always()
         run: python3 scripts/local.py stop

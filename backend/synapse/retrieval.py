@@ -7,7 +7,7 @@ from typing import Literal
 from sqlalchemy import Connection, text
 
 from synapse.embedding import vector
-from synapse.knowledge import ALIASES, canonical
+from synapse.knowledge import ALIASES, ISSUE, canonical
 from synapse.ranked_sql import RANKED
 
 Strategy = Literal["keyword", "vector", "hybrid", "structured", "graph"]
@@ -130,7 +130,7 @@ def rank(
 ):
     dense = strategy != "keyword"
     terms = words(query)
-    numbers = set(re.findall(r"(?:#|issue\s+)(\d+)\b", query, re.IGNORECASE))
+    numbers = set(ISSUE.findall(query))
     params = {
         "org": org,
         "dense": dense,

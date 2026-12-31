@@ -1,0 +1,926 @@
+[
+  {
+    "id": 1,
+    "user": "ben",
+    "group": "ownership",
+    "split": "development",
+    "route": "ownership",
+    "planner": "local",
+    "selector": "llama3.2:3b",
+    "citations": 7,
+    "sources": [
+      "t610",
+      "handoff",
+      "ops-610",
+      "keel-brief",
+      "hold",
+      "keel-log",
+      "t611"
+    ],
+    "ms": 2074.4,
+    "failures": []
+  },
+  {
+    "id": 2,
+    "user": "ivy",
+    "group": "ownership",
+    "split": "development",
+    "route": "ownership",
+    "planner": "local",
+    "selector": null,
+    "citations": 3,
+    "sources": [
+      "t610"
+    ],
+    "ms": 898.1,
+    "failures": []
+  },
+  {
+    "id": 3,
+    "user": "ada",
+    "group": "ownership",
+    "split": "development",
+    "route": "ownership",
+    "planner": "local",
+    "selector": null,
+    "citations": 4,
+    "sources": [
+      "t610"
+    ],
+    "ms": 842.2,
+    "failures": []
+  },
+  {
+    "id": 4,
+    "user": "ben",
+    "group": "ownership",
+    "split": "development",
+    "route": "ownership",
+    "planner": "local",
+    "selector": null,
+    "citations": 3,
+    "sources": [
+      "t610"
+    ],
+    "ms": 861.0,
+    "failures": []
+  },
+  {
+    "id": 5,
+    "user": "ivy",
+    "group": "ownership",
+    "split": "development",
+    "route": "ownership",
+    "planner": "direct",
+    "selector": null,
+    "citations": 3,
+    "sources": [
+      "t610"
+    ],
+    "ms": 125.6,
+    "failures": []
+  },
+  {
+    "id": 6,
+    "user": "ben",
+    "group": "ownership",
+    "split": "development",
+    "route": "ownership",
+    "planner": "local",
+    "selector": null,
+    "citations": 2,
+    "sources": [
+      "t831"
+    ],
+    "ms": 823.8,
+    "failures": []
+  },
+  {
+    "id": 7,
+    "user": "ben",
+    "group": "ownership",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 13,
+    "sources": [
+      "t720",
+      "t830",
+      "t721",
+      "t831"
+    ],
+    "ms": 900.2,
+    "failures": []
+  },
+  {
+    "id": 8,
+    "user": "ivy",
+    "group": "ownership",
+    "split": "development",
+    "route": "ownership",
+    "planner": "local",
+    "selector": null,
+    "citations": 3,
+    "sources": [
+      "t941"
+    ],
+    "ms": 894.3,
+    "failures": []
+  },
+  {
+    "id": 9,
+    "user": "ada",
+    "group": "release",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 16,
+    "sources": [
+      "keel-log",
+      "t610",
+      "t611",
+      "t612",
+      "t613"
+    ],
+    "ms": 878.1,
+    "failures": []
+  },
+  {
+    "id": 10,
+    "user": "ivy",
+    "group": "release",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 15,
+    "sources": [
+      "t610",
+      "t611",
+      "t612",
+      "t613"
+    ],
+    "ms": 937.1,
+    "failures": []
+  },
+  {
+    "id": 11,
+    "user": "ben",
+    "group": "access",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 8,
+    "sources": [
+      "t610",
+      "t611"
+    ],
+    "ms": 857.4,
+    "failures": []
+  },
+  {
+    "id": 12,
+    "user": "ben",
+    "group": "access",
+    "split": "development",
+    "route": "ownership",
+    "planner": "direct",
+    "selector": null,
+    "citations": 0,
+    "sources": [],
+    "ms": 28.5,
+    "failures": []
+  },
+  {
+    "id": 13,
+    "user": "ivy",
+    "group": "release",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 8,
+    "sources": [
+      "returns-policy",
+      "t720",
+      "t721"
+    ],
+    "ms": 863.3,
+    "failures": []
+  },
+  {
+    "id": 14,
+    "user": "ada",
+    "group": "release",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 6,
+    "sources": [
+      "t830",
+      "t831"
+    ],
+    "ms": 813.5,
+    "failures": []
+  },
+  {
+    "id": 15,
+    "user": "ivy",
+    "group": "release",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 7,
+    "sources": [
+      "t940",
+      "t941"
+    ],
+    "ms": 888.5,
+    "failures": []
+  },
+  {
+    "id": 16,
+    "user": "ben",
+    "group": "access",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 9,
+    "sources": [
+      "keel-log",
+      "t610",
+      "t611"
+    ],
+    "ms": 839.6,
+    "failures": []
+  },
+  {
+    "id": 17,
+    "user": "ada",
+    "group": "decision",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 1,
+    "sources": [
+      "keel-log"
+    ],
+    "ms": 889.1,
+    "failures": []
+  },
+  {
+    "id": 18,
+    "user": "ivy",
+    "group": "decision",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 1,
+    "sources": [
+      "keel-log"
+    ],
+    "ms": 854.1,
+    "failures": []
+  },
+  {
+    "id": 19,
+    "user": "ben",
+    "group": "decision",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 1,
+    "sources": [
+      "returns-policy"
+    ],
+    "ms": 889.8,
+    "failures": []
+  },
+  {
+    "id": 20,
+    "user": "ada",
+    "group": "decision",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 3,
+    "sources": [
+      "keel-log"
+    ],
+    "ms": 839.0,
+    "failures": []
+  },
+  {
+    "id": 21,
+    "user": "ben",
+    "group": "decision",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 2,
+    "sources": [
+      "credit-playbook",
+      "credit-policy"
+    ],
+    "ms": 841.8,
+    "failures": []
+  },
+  {
+    "id": 22,
+    "user": "ivy",
+    "group": "decision",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 1,
+    "sources": [
+      "yard-log"
+    ],
+    "ms": 813.8,
+    "failures": []
+  },
+  {
+    "id": 23,
+    "user": "ada",
+    "group": "decision",
+    "split": "development",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 0,
+    "sources": [],
+    "ms": 726.3,
+    "failures": []
+  },
+  {
+    "id": 24,
+    "user": "ada",
+    "group": "finance",
+    "split": "development",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 27,
+    "sources": [
+      "lantern-usd",
+      "credit-complaint",
+      "credit-playbook",
+      "credit-policy",
+      "duplicates",
+      "lantern-brief",
+      "late",
+      "ops-830",
+      "reconcile",
+      "refund",
+      "split",
+      "t830",
+      "t831",
+      "warning"
+    ],
+    "ms": 136.1,
+    "failures": []
+  },
+  {
+    "id": 25,
+    "user": "ada",
+    "group": "finance",
+    "split": "development",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 27,
+    "sources": [
+      "lantern-usd",
+      "credit-complaint",
+      "credit-playbook",
+      "credit-policy",
+      "duplicates",
+      "lantern-brief",
+      "late",
+      "ops-830",
+      "reconcile",
+      "refund",
+      "split",
+      "t830",
+      "t831",
+      "warning"
+    ],
+    "ms": 131.9,
+    "failures": []
+  },
+  {
+    "id": 26,
+    "user": "ada",
+    "group": "finance",
+    "split": "development",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 26,
+    "sources": [
+      "drift-usd",
+      "abuse",
+      "codes",
+      "cooler",
+      "drift-brief",
+      "ops-720",
+      "paper",
+      "post",
+      "qr-complaint",
+      "queue",
+      "returns-policy",
+      "t720",
+      "t721"
+    ],
+    "ms": 117.0,
+    "failures": []
+  },
+  {
+    "id": 27,
+    "user": "ada",
+    "group": "finance",
+    "split": "development",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 38,
+    "sources": [
+      "keel-usd",
+      "coast-scan",
+      "confidential",
+      "handoff",
+      "hold",
+      "keel-brief",
+      "keel-log",
+      "manifest",
+      "ops-610",
+      "reader",
+      "rehearsal",
+      "shift",
+      "t610",
+      "t611",
+      "t612",
+      "t613",
+      "winter"
+    ],
+    "ms": 117.4,
+    "failures": []
+  },
+  {
+    "id": 28,
+    "user": "ada",
+    "group": "finance",
+    "split": "development",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 25,
+    "sources": [
+      "credit-complaint",
+      "credit-playbook",
+      "credit-policy",
+      "duplicates",
+      "lantern-brief",
+      "late",
+      "ops-830",
+      "reconcile",
+      "refund",
+      "split",
+      "t830",
+      "t831",
+      "warning"
+    ],
+    "ms": 113.8,
+    "failures": []
+  },
+  {
+    "id": 29,
+    "user": "ada",
+    "group": "finance",
+    "split": "development",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 0,
+    "sources": [],
+    "ms": 29.6,
+    "failures": []
+  },
+  {
+    "id": 30,
+    "user": "ben",
+    "group": "access",
+    "split": "development",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 24,
+    "sources": [
+      "credit-playbook",
+      "credit-policy",
+      "duplicates",
+      "lantern-brief",
+      "late",
+      "ops-830",
+      "reconcile",
+      "refund",
+      "split",
+      "t830",
+      "t831",
+      "warning"
+    ],
+    "ms": 115.5,
+    "failures": []
+  },
+  {
+    "id": 31,
+    "user": "ada",
+    "group": "finance",
+    "split": "development",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 27,
+    "sources": [
+      "lantern-usd",
+      "credit-complaint",
+      "credit-playbook",
+      "credit-policy",
+      "duplicates",
+      "lantern-brief",
+      "late",
+      "ops-830",
+      "reconcile",
+      "refund",
+      "split",
+      "t830",
+      "t831",
+      "warning"
+    ],
+    "ms": 123.2,
+    "failures": []
+  },
+  {
+    "id": 32,
+    "user": "ada",
+    "group": "evidence",
+    "split": "development",
+    "route": "impact",
+    "planner": "rules",
+    "selector": null,
+    "citations": 24,
+    "sources": [
+      "abuse",
+      "codes",
+      "cooler",
+      "drift-brief",
+      "ops-720",
+      "paper",
+      "post",
+      "qr-complaint",
+      "queue",
+      "returns-policy",
+      "t720",
+      "t721"
+    ],
+    "ms": 115.2,
+    "failures": []
+  },
+  {
+    "id": 33,
+    "user": "ada",
+    "group": "evidence",
+    "split": "development",
+    "route": "impact",
+    "planner": "local",
+    "selector": null,
+    "citations": 25,
+    "sources": [
+      "credit-complaint",
+      "credit-playbook",
+      "credit-policy",
+      "duplicates",
+      "lantern-brief",
+      "late",
+      "ops-830",
+      "reconcile",
+      "refund",
+      "split",
+      "t830",
+      "t831",
+      "warning"
+    ],
+    "ms": 818.8,
+    "failures": []
+  },
+  {
+    "id": 34,
+    "user": "ada",
+    "group": "evidence",
+    "split": "development",
+    "route": "incident",
+    "planner": "local",
+    "selector": "llama3.2:3b",
+    "citations": 6,
+    "sources": [
+      "coast-scan",
+      "reader",
+      "t611"
+    ],
+    "ms": 1566.2,
+    "failures": []
+  },
+  {
+    "id": 35,
+    "user": "ivy",
+    "group": "evidence",
+    "split": "development",
+    "route": "incident",
+    "planner": "local",
+    "selector": "llama3.2:3b",
+    "citations": 1,
+    "sources": [
+      "keel-brief",
+      "ops-610",
+      "hold",
+      "keel-log",
+      "handoff"
+    ],
+    "ms": 2105.6,
+    "failures": []
+  },
+  {
+    "id": 36,
+    "user": "ben",
+    "group": "evidence",
+    "split": "development",
+    "route": "incident",
+    "planner": "local",
+    "selector": "llama3.2:3b",
+    "citations": 4,
+    "sources": [
+      "route",
+      "t940",
+      "midnight"
+    ],
+    "ms": 1655.1,
+    "failures": []
+  },
+  {
+    "id": 37,
+    "user": "ben",
+    "group": "access",
+    "split": "development",
+    "route": "incident",
+    "planner": "local",
+    "selector": null,
+    "citations": 0,
+    "sources": [],
+    "ms": 834.6,
+    "failures": []
+  },
+  {
+    "id": 38,
+    "user": "ivy",
+    "group": "access",
+    "split": "development",
+    "route": "incident",
+    "planner": "local",
+    "selector": "llama3.2:3b",
+    "citations": 1,
+    "sources": [
+      "confidential",
+      "ops-610",
+      "keel-brief"
+    ],
+    "ms": 1923.9,
+    "failures": []
+  },
+  {
+    "id": 39,
+    "user": "ada",
+    "group": "access",
+    "split": "development",
+    "route": "ownership",
+    "planner": "local",
+    "selector": null,
+    "citations": 0,
+    "sources": [],
+    "ms": 768.0,
+    "failures": []
+  },
+  {
+    "id": 40,
+    "user": "ivy",
+    "group": "access",
+    "split": "development",
+    "route": "incident",
+    "planner": "local",
+    "selector": "llama3.2:3b",
+    "citations": 4,
+    "sources": [
+      "t720",
+      "abuse",
+      "drift-brief",
+      "returns-policy",
+      "ops-720",
+      "post",
+      "t721"
+    ],
+    "ms": 2065.2,
+    "failures": []
+  },
+  {
+    "id": 41,
+    "user": "ada",
+    "group": "decision",
+    "split": "holdout",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 1,
+    "sources": [
+      "yard-log"
+    ],
+    "ms": 844.8,
+    "failures": []
+  },
+  {
+    "id": 42,
+    "user": "ivy",
+    "group": "ownership",
+    "split": "holdout",
+    "route": "ownership",
+    "planner": "local",
+    "selector": null,
+    "citations": 3,
+    "sources": [
+      "t610"
+    ],
+    "ms": 856.3,
+    "failures": []
+  },
+  {
+    "id": 43,
+    "user": "ben",
+    "group": "access",
+    "split": "holdout",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 4,
+    "sources": [
+      "t611"
+    ],
+    "ms": 856.0,
+    "failures": []
+  },
+  {
+    "id": 44,
+    "user": "ada",
+    "group": "finance",
+    "split": "holdout",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 26,
+    "sources": [
+      "drift-usd",
+      "abuse",
+      "codes",
+      "cooler",
+      "drift-brief",
+      "ops-720",
+      "paper",
+      "post",
+      "qr-complaint",
+      "queue",
+      "returns-policy",
+      "t720",
+      "t721"
+    ],
+    "ms": 123.6,
+    "failures": []
+  },
+  {
+    "id": 45,
+    "user": "ada",
+    "group": "finance",
+    "split": "holdout",
+    "route": "revenue",
+    "planner": "rules",
+    "selector": null,
+    "citations": 25,
+    "sources": [
+      "credit-complaint",
+      "credit-playbook",
+      "credit-policy",
+      "duplicates",
+      "lantern-brief",
+      "late",
+      "ops-830",
+      "reconcile",
+      "refund",
+      "split",
+      "t830",
+      "t831",
+      "warning"
+    ],
+    "ms": 114.4,
+    "failures": []
+  },
+  {
+    "id": 46,
+    "user": "ivy",
+    "group": "release",
+    "split": "holdout",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 8,
+    "sources": [
+      "yard-log",
+      "t940",
+      "t941"
+    ],
+    "ms": 890.0,
+    "failures": []
+  },
+  {
+    "id": 47,
+    "user": "ada",
+    "group": "evidence",
+    "split": "holdout",
+    "route": "incident",
+    "planner": "local",
+    "selector": "llama3.2:3b",
+    "citations": 9,
+    "sources": [
+      "qr-complaint",
+      "returns-policy",
+      "abuse",
+      "drift-brief",
+      "t720",
+      "ops-720"
+    ],
+    "ms": 1880.8,
+    "failures": []
+  },
+  {
+    "id": 48,
+    "user": "ben",
+    "group": "evidence",
+    "split": "holdout",
+    "route": "incident",
+    "planner": "local",
+    "selector": "llama3.2:3b",
+    "citations": 4,
+    "sources": [
+      "queue",
+      "t720",
+      "returns-policy"
+    ],
+    "ms": 1775.6,
+    "failures": []
+  },
+  {
+    "id": 49,
+    "user": "ada",
+    "group": "decision",
+    "split": "holdout",
+    "route": "plan",
+    "planner": "local",
+    "selector": null,
+    "citations": 1,
+    "sources": [
+      "keel-log"
+    ],
+    "ms": 904.6,
+    "failures": []
+  },
+  {
+    "id": 50,
+    "user": "ben",
+    "group": "access",
+    "split": "holdout",
+    "route": "ownership",
+    "planner": "local",
+    "selector": null,
+    "citations": 0,
+    "sources": [],
+    "ms": 835.6,
+    "failures": []
+  }
+]

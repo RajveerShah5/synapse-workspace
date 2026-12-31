@@ -24,6 +24,9 @@ services:
     command: ["python", "-m", "synapse.bootstrap"]
     environment:
       <<: *db
+      SYNAPSE_KEY_WESTHAVEN_ADA: ${SYNAPSE_KEY_WESTHAVEN_ADA:?Run scripts/compose_env.py}
+      SYNAPSE_KEY_WESTHAVEN_IVY: ${SYNAPSE_KEY_WESTHAVEN_IVY:?Run scripts/compose_env.py}
+      SYNAPSE_KEY_WESTHAVEN_BEN: ${SYNAPSE_KEY_WESTHAVEN_BEN:?Run scripts/compose_env.py}
       SYNAPSE_KEY_SUMMIT_LEE: ${SYNAPSE_KEY_SUMMIT_LEE:?Run scripts/compose_env.py}
       SYNAPSE_KEY_SUMMIT_KAI: ${SYNAPSE_KEY_SUMMIT_KAI:?Run scripts/compose_env.py}
       SYNAPSE_KEY_INTAKE_REVIEWER: ${SYNAPSE_KEY_INTAKE_REVIEWER:?Run scripts/compose_env.py}

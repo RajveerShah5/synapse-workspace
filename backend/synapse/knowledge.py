@@ -32,9 +32,27 @@ ALIASES = {
     "Lumen": ("Lumen", "Lumen Labs"),
     "Beacon": ("Beacon",),
 }
-MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+ISSUE = re.compile(r"(?:#|\b(?:issue|ticket)\s+)(\d{1,12})\b", re.IGNORECASE)
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+MONTH_NUMBERS = {
+    alias.lower(): i for i, name in enumerate(MONTHS, 1) for alias in (name, name[:3])
+}
+MONTH = "(?:" + "|".join(MONTH_NUMBERS) + ")"
 TRANSFER = re.compile(
-    r"([A-Z][\w-]*) took ownership from ([A-Z][\w-]*) on (" + MONTH + r" \d{1,2})\b"
+    rf"([A-Z][\w-]*) took ownership from ([A-Z][\w-]*) on ((?i:{MONTH}) \d{{1,2}})\b"
 )
 
 
@@ -55,12 +73,17 @@ def date_in(value: str, year: int) -> str | None:
         except ValueError:
             return None
     match = re.search(
-        r"\b(" + MONTH + r" \d{1,2})(?:,? (20\d\d))?\b", value, re.IGNORECASE
+        rf"\b({MONTH})\.? (\d{{1,2}})(?:,? (20\d\d))?\b", value, re.IGNORECASE
     )
     if match:
         try:
             return (
-                datetime.strptime(f"{match[1]} {match[2] or year}", "%B %d %Y")
+                datetime(
+                    int(match[3] or year),
+                    MONTH_NUMBERS[match[1].lower()],
+                    int(match[2]),
+                    tzinfo=UTC,
+                )
                 .date()
                 .isoformat()
             )

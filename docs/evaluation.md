@@ -1,5 +1,7 @@
 # Retrieval and evaluation
 
+See the [Westhaven browser evaluation](westhaven.md) for 50 questions scored on answer content, visible evidence, access and recommendations.
+
 ## What the test measures
 
 Given a question and a principal, rank authorized current revisions. A successful multi-source retrieval includes every required record among the top five. The benchmark scores document IDs without a model judge. It does not measure whether an answer is correct, whether a comment is useful or whether a customer problem was resolved.

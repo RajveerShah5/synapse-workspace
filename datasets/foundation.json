@@ -84,5 +84,26 @@
         "Integration reviewer"
       ]
     ]
+  },
+  {
+    "id": "westhaven",
+    "name": "Westhaven Freight",
+    "members": [
+      [
+        "ada",
+        "Ada Gray",
+        "Operations director"
+      ],
+      [
+        "ivy",
+        "Ivy Sen",
+        "Release engineer"
+      ],
+      [
+        "ben",
+        "Ben Wu",
+        "Support specialist"
+      ]
+    ]
   }
 ]
