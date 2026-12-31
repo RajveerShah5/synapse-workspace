@@ -47,7 +47,9 @@ with sync_playwright() as pw:
     page.locator(".trace summary").click()
     page.screenshot(path=".local/juniper.png", full_page=True)
     page.locator(".source-row").filter(has_text="Juniper restore drill").click()
-    expect(page.locator("dialog")).to_contain_text("Verified all 240 fictional records")
+    expect(page.locator("dialog.citation[open]")).to_contain_text(
+        "Verified all 240 fictional records"
+    )
     page.get_by_role("button", name="Close", exact=True).click()
     result = ask("Who owns #1?")
     assert result["trace"]["planning"]["mode"] == "direct"
