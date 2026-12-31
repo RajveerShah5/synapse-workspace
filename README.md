@@ -112,6 +112,7 @@ Run `python3 scripts/check_session.py --model` with the API and Ollama running t
 ```sh
 python3 scripts/local.py test
 python3 scripts/local.py benchmark --check
+python3 scripts/local.py benchmark --relationships
 uv run --with playwright==1.58.0 playwright install chromium
 python3 scripts/check_session.py
 uv run --with playwright==1.58.0 python scripts/check_ui.py
@@ -126,7 +127,7 @@ python3 scripts/local.py scale --records 2000 --requests 48 --concurrency 4
 python3 scripts/local.py scale --semantic --records 2000
 ```
 
-The first command creates and drops isolated test databases. The second compares development ranking metrics with the saved baseline. Browser checks use the running native server and synthetic test accounts after sync. The meeting check saves a two-item agenda for Maya. The integrations check temporarily excludes GitHub for Noah and restores it. The overview check expects a fresh Riley profile and exercises acknowledgements, preferences, signoff and reading progress. The workflow check needs a worker and creates one synthetic comment. The [CI workflow](.github/workflows/ci.yml) covers native checks and a Compose smoke test. Hosted jobs are opt-in and require both Actions and the repository variable `SYNAPSE_ENABLE_HOSTED_CI=true`. They are disabled in the private project to avoid runner charges. The [search load report](docs/operations.md#semantic-search-under-load) describes the separate 100,000-record tests.
+The first command creates and drops isolated test databases. The second compares development ranking metrics with the saved baseline. The third checks [relationship matching and hidden tickets](docs/retrieval-comparison.md). Browser checks use the running native server and synthetic test accounts after sync. The meeting check saves a two-item agenda for Maya. The integrations check temporarily excludes GitHub for Noah and restores it. The overview check expects a fresh Riley profile and exercises acknowledgements, preferences, signoff and reading progress. The workflow check needs a worker and creates one synthetic comment. The [CI workflow](.github/workflows/ci.yml) covers native checks and a Compose smoke test. Hosted jobs are opt-in and require both Actions and the repository variable `SYNAPSE_ENABLE_HOSTED_CI=true`. They are disabled in the private project to avoid runner charges. The [search load report](docs/operations.md#semantic-search-under-load) describes the separate 100,000-record tests.
 
 ## Technical guide
 

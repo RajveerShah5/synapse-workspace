@@ -1,0 +1,216 @@
+{
+  "metric": "All judged records in the top five for each question",
+  "prose_links": {
+    "questions": 30,
+    "before": 15,
+    "after": 27
+  },
+  "before_corroboration": {
+    "hidden_same_day": {
+      "questions": 12,
+      "wrong_suggestions": 4
+    }
+  },
+  "relationships": {
+    "held-out": {
+      "graph": 30,
+      "review": 30
+    },
+    "prose-links": {
+      "graph": 27,
+      "review": 27
+    },
+    "missing-links": {
+      "graph": 15,
+      "review": 30
+    },
+    "hidden": {
+      "questions": 12,
+      "wrong_suggestions": 0
+    },
+    "hidden_same_day": {
+      "questions": 12,
+      "wrong_suggestions": 0
+    }
+  },
+  "models": [
+    {
+      "dataset": "held-out",
+      "documents": 120,
+      "queries": 30,
+      "median_ms": {
+        "MiniLM": 3.39,
+        "BGE": 8.07,
+        "rerank": 67.08
+      },
+      "results": {
+        "MiniLM vector": {
+          "complete5": 10,
+          "recall5": 0.5389,
+          "hit5": 23
+        },
+        "MiniLM hybrid": {
+          "complete5": 15,
+          "recall5": 0.7111,
+          "hit5": 29
+        },
+        "MiniLM graph": {
+          "complete5": 30,
+          "recall5": 1.0,
+          "hit5": 30
+        },
+        "BGE vector": {
+          "complete5": 11,
+          "recall5": 0.5611,
+          "hit5": 24
+        },
+        "BGE hybrid": {
+          "complete5": 13,
+          "recall5": 0.6778,
+          "hit5": 29
+        },
+        "BGE graph": {
+          "complete5": 30,
+          "recall5": 1.0,
+          "hit5": 30
+        },
+        "MiniLM hybrid + rerank": {
+          "complete5": 7,
+          "recall5": 0.5056,
+          "hit5": 24
+        },
+        "MiniLM graph + rerank": {
+          "complete5": 9,
+          "recall5": 0.5389,
+          "hit5": 24
+        },
+        "BGE hybrid + rerank": {
+          "complete5": 10,
+          "recall5": 0.6056,
+          "hit5": 27
+        },
+        "BGE graph + rerank": {
+          "complete5": 12,
+          "recall5": 0.6389,
+          "hit5": 27
+        }
+      }
+    },
+    {
+      "dataset": "missing-links",
+      "documents": 120,
+      "queries": 30,
+      "median_ms": {
+        "MiniLM": 3.49,
+        "BGE": 8.06,
+        "rerank": 66.91
+      },
+      "results": {
+        "MiniLM vector": {
+          "complete5": 10,
+          "recall5": 0.5556,
+          "hit5": 24
+        },
+        "MiniLM hybrid": {
+          "complete5": 15,
+          "recall5": 0.7111,
+          "hit5": 29
+        },
+        "MiniLM graph": {
+          "complete5": 15,
+          "recall5": 0.7278,
+          "hit5": 30
+        },
+        "BGE vector": {
+          "complete5": 11,
+          "recall5": 0.5611,
+          "hit5": 24
+        },
+        "BGE hybrid": {
+          "complete5": 13,
+          "recall5": 0.6778,
+          "hit5": 29
+        },
+        "BGE graph": {
+          "complete5": 16,
+          "recall5": 0.7444,
+          "hit5": 30
+        },
+        "MiniLM hybrid + rerank": {
+          "complete5": 7,
+          "recall5": 0.5056,
+          "hit5": 24
+        },
+        "MiniLM graph + rerank": {
+          "complete5": 7,
+          "recall5": 0.5056,
+          "hit5": 24
+        },
+        "BGE hybrid + rerank": {
+          "complete5": 10,
+          "recall5": 0.6056,
+          "hit5": 27
+        },
+        "BGE graph + rerank": {
+          "complete5": 10,
+          "recall5": 0.6056,
+          "hit5": 27
+        }
+      }
+    },
+    {
+      "dataset": "fiqa",
+      "documents": 1706,
+      "queries": 80,
+      "median_ms": {
+        "MiniLM": 4.24,
+        "BGE": 10.17,
+        "rerank": 480.48
+      },
+      "results": {
+        "MiniLM vector": {
+          "complete5": 43,
+          "recall5": 0.6928,
+          "hit5": 68,
+          "gains_vs_hybrid": 16,
+          "losses_vs_hybrid": 2
+        },
+        "MiniLM hybrid": {
+          "complete5": 29,
+          "recall5": 0.5674,
+          "hit5": 64,
+          "gains_vs_hybrid": 0,
+          "losses_vs_hybrid": 0
+        },
+        "BGE vector": {
+          "complete5": 35,
+          "recall5": 0.6357,
+          "hit5": 65,
+          "gains_vs_hybrid": 12,
+          "losses_vs_hybrid": 6
+        },
+        "BGE hybrid": {
+          "complete5": 29,
+          "recall5": 0.5643,
+          "hit5": 63,
+          "gains_vs_hybrid": 5,
+          "losses_vs_hybrid": 5
+        },
+        "MiniLM hybrid + rerank": {
+          "complete5": 38,
+          "recall5": 0.6588,
+          "hit5": 68,
+          "gains_vs_hybrid": 11,
+          "losses_vs_hybrid": 2
+        },
+        "BGE hybrid + rerank": {
+          "complete5": 34,
+          "recall5": 0.6036,
+          "hit5": 63,
+          "gains_vs_hybrid": 9,
+          "losses_vs_hybrid": 4
+        }
+      }
+    }
+  ]
+}

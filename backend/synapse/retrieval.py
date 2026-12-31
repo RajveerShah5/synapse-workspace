@@ -9,8 +9,9 @@ from sqlalchemy import Connection, text
 from synapse.embedding import vector
 from synapse.knowledge import ALIASES, ISSUE, canonical
 from synapse.ranked_sql import RANKED
+from synapse.review_matches import review_matches
 
-Strategy = Literal["keyword", "vector", "hybrid", "structured", "graph"]
+Strategy = Literal["keyword", "vector", "hybrid", "structured", "graph", "review"]
 WORDS = re.compile(r"[a-zA-Z0-9]+")
 STOP = {
     "who",
@@ -91,7 +92,7 @@ def graph_bonus(query, rows, scores, expand):
             index[key].add(row["id"])
         if row["provider"] == "github":
             tracks["#" + row["external_id"].split("/")[-1]] += 1
-    querykeys = set(re.findall(r"(?<!\w)#\d+(?!\w)", query)) & index.keys()
+    querykeys = {"#" + n for n in ISSUE.findall(query)} & index.keys()
     for key in index:
         if key.startswith("#") and key[1:].isdigit():
             continue
@@ -159,10 +160,14 @@ def rank(
         for position, row in enumerate(ranked, 1):
             if (row[field] or 0) > 0:
                 scores[row["id"]] += 1 / (10 + position)
-    if strategy in ("structured", "graph"):
-        graph_bonus(query, rows, scores, strategy == "graph")
-    return [
-        dict(row, score=round(scores[row["id"]], 6))
-        for row in sorted(rows, key=lambda r: -scores[r["id"]])
-        if scores[row["id"]] > 0
-    ][:limit]
+    graph_bonus(query, rows, scores, strategy in ("graph", "review"))
+    ranked = sorted(
+        (r for r in rows if scores[r["id"]] > 0), key=lambda r: -scores[r["id"]]
+    )
+    if strategy == "review":
+        suggestions = review_matches(query, ranked, rows)
+        if suggestions:
+            ids = {s["id"] for s in suggestions}
+            organic = [r for r in ranked if r["id"] not in ids]
+            ranked = organic[:2] + suggestions + organic[2:]
+    return [dict(r, score=round(scores[r["id"]], 6)) for r in ranked[:limit]]

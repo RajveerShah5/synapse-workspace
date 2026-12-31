@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from synapse.business import IMPACT, REVENUE, business
 from synapse.intelligence import investigate
-from synapse.knowledge import ISSUE, active, date_in
+from synapse.knowledge import ISSUE, active, canonical, date_in
 from synapse.planning import next_check
 
 DEPENDENCY = re.compile(
@@ -106,7 +106,9 @@ def decisions(candidates, question, numbers):
         if not any(f["predicate"] == "decided" for f in facts):
             continue
         targets = {
-            f["object"].lstrip("#") for f in facts if f["predicate"] == "references"
+            canonical("references", f["object"]).lstrip("#")
+            for f in facts
+            if f["predicate"] == "references"
         }
         if (numbers and targets.intersection(numbers)) or (
             not numbers and mentions_project(facts, question)

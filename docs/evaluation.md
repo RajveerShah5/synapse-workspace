@@ -1,5 +1,7 @@
 # Retrieval and evaluation
 
+See the [retrieval comparison](retrieval-comparison.md) for written and missing ticket references, access checks, model comparisons and public finance questions.
+
 See the [Westhaven browser evaluation](westhaven.md) for 50 questions scored on answer content, visible evidence, access and recommendations.
 
 ## What the test measures

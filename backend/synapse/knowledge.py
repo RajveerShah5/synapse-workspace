@@ -32,7 +32,10 @@ ALIASES = {
     "Lumen": ("Lumen", "Lumen Labs"),
     "Beacon": ("Beacon",),
 }
-ISSUE = re.compile(r"(?:#|\b(?:issue|ticket)\s+)(\d{1,12})\b", re.IGNORECASE)
+ISSUE = re.compile(
+    r"(?:#|\b(?:issue|ticket)[ \t]+(?:no\.?[ \t]+)?)(\d{1,12})\b(?![-./,]\d)",
+    re.IGNORECASE,
+)
 MONTHS = [
     "January",
     "February",
@@ -58,6 +61,8 @@ TRANSFER = re.compile(
 
 def canonical(predicate, value):
     cleaned = " ".join(value.split())
+    if predicate == "references" and (match := ISSUE.fullmatch(cleaned)):
+        return "#" + match[1]
     if predicate == "mentions customer":
         for name, aliases in ALIASES.items():
             if any(alias.casefold() == cleaned.casefold() for alias in aliases):
@@ -127,8 +132,17 @@ def extract(
             kind="verified",
             confidence=1,
         )
-    for match in re.finditer(r"(?<!\w)#\d+\b", body):
-        add("references", match[0], match.span(), confidence=0.98)
+    for match in ISSUE.finditer(body):
+        if match.start() and re.match(r"\w", body[match.start() - 1]):
+            continue
+        # Preserve the exact quoted span. Resolve its normalized number only
+        # when looking up the relationship, never as a workflow permission.
+        add(
+            "references",
+            match[0],
+            match.span(),
+            confidence=0.98 if match[0].startswith("#") else 0.9,
+        )
     for customer, aliases in ALIASES.items():
         match = re.search(
             r"\b(?:"
